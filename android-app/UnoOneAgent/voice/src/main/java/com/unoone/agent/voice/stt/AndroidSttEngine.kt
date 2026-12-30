@@ -91,10 +91,13 @@ class AndroidSttEngine(private val context: Context) {
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale.toString())
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, locale.toString())
-            // Enable fallback for other languages (e.g., Hindi: hi, Tamil: ta, Telugu: te)
-            putExtra(RecognizerIntent.EXTRA_SUPPORTED_LANGUAGES, arrayOf("en-IN", "hi-IN"))
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale.toLanguageTag())
+            if (android.os.Build.VERSION.SDK_INT >= 33 && locale.language == "en") {
+                // Public vocabulary only. No contacts or conversation contents are supplied.
+                putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, ArrayList(
+                    com.unoone.agent.voice.VoiceVocabulary.apps + com.unoone.agent.voice.VoiceVocabulary.people
+                ))
+            }
         }
 
         val resumed = AtomicBoolean(false)
@@ -139,7 +142,12 @@ class AndroidSttEngine(private val context: Context) {
             override fun onEndOfSpeech() {}
             override fun onError(error: Int) {
                 Logger.e("Multilingual STT Error: $error")
-                complete(Result.Error("Speech error code: $error"))
+                val explanation = when (error) {
+                    SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE, SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED ->
+                        "That offline language is unavailable. Choose UnoOne offline under Settings → Appearance & voice."
+                    else -> "Speech error code: $error"
+                }
+                complete(Result.Error(explanation))
             }
             override fun onResults(results: Bundle?) {
                 val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)

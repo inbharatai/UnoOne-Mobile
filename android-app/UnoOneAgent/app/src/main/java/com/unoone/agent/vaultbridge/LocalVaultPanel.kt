@@ -24,7 +24,7 @@ fun LocalVaultPanel() {
     // A healthy, open vault takes no room on the screen; the strip appears only when there is something to know.
     if (LocalVaultWording.quiet(state) && !showing) return
     if (!LocalVaultWording.quiet(state)) Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(LocalVaultWording.status(state), Modifier.padding(top = 12.dp))
+        Text(LocalVaultWording.status(state), Modifier.weight(1f).padding(top = 12.dp, end = 8.dp))
         TextButton(onClick = { showing = true; LocalVaultSetup.refresh(context) }) { Text("Local vault") }
     }
     if (!showing) return

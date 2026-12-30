@@ -1,7 +1,6 @@
 package com.unoone.agent.ui.chat
 
 import android.Manifest
-import android.content.Context
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -46,9 +45,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import androidx.core.content.edit
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
 import com.unoone.agent.storage.dao.ConversationTurnDao
 import com.unoone.agent.ui.components.ConfirmationDialog
 import com.unoone.agent.ui.components.WaveformVisualizer
@@ -150,29 +147,8 @@ fun ChatScreen(
 
     val (threads, settledTurns) = collectConversationThreads(conversationDao, activeThreadId)
 
-    // --- Lightweight read-aloud agent (English) ----------------------------------------------
-    // Owner-chosen shape: every assistant reply carries a speaker affordance, plus an auto-speak
-    // toggle (persisted, default OFF). Reads go through VoiceModule exactly as configured —
-    // the English VITS pack when present, otherwise the Android system voice. Nothing downloads,
-    // nothing new in Settings. speak() honestly refuses while the mic owns audio.
-    val speechPrefs = remember { context.getSharedPreferences("unoone_agent", Context.MODE_PRIVATE) }
-    val prefAutoSpeak = "speak_replies_auto"
-    var autoSpeak by remember { mutableStateOf(speechPrefs.getBoolean(prefAutoSpeak, false)) }
     val readReplyAloud: (String) -> Unit = { replyText ->
         viewModel.readReplyAloud(speechChunks(spokenText(replyText)))
-    }
-    // Read only newly completed, unspoken typed replies while this thread is visible.
-    LaunchedEffect(autoSpeak, activeThreadId, lifecycleOwner, viewModel) {
-        if (!autoSpeak) return@LaunchedEffect
-        lifecycleOwner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
-            viewModel.readAloudReplies.collect { event ->
-                event.forThread(activeThreadId, com.unoone.agent.core.runtime.GlobalTaskCancellation.generation)
-                    ?.let(readReplyAloud)
-            }
-        }
-    }
-    DisposableEffect(activeThreadId) {
-        onDispose { if (viewModel.isReadingReply.value) viewModel.stopReadAloud() }
     }
 
     // Thread continuity: every run rides the active thread while the chat is open.
@@ -181,10 +157,19 @@ fun ChatScreen(
     val threadRef = remember { java.util.concurrent.atomic.AtomicReference<String?>(null) }
     threadRef.set(activeThreadId)
     val threadProvider: () -> String? = remember { { threadRef.get() } }
+    if (isAgentEnabled && !personalMode) {
+        com.unoone.agent.ui.chat.ReviewMicrophoneInput(viewModel, activeThreadId, textInput.isNotEmpty()) { corrected ->
+            if (textInput.isEmpty()) textInput = corrected
+        }
+    }
     DisposableEffect(Unit) {
         viewModel.wireActiveThread(threadProvider)
         onDispose { viewModel.unwireActiveThread(threadProvider) }
     }
+    val (autoSpeak, setAutoSpeak) = rememberAutoSpeak(
+        viewModel, activeThreadId, threadProvider,
+        isAgentEnabled && !isListening && !isHandsFree && !personalMode
+    )
     // First open of a fresh install picks the most recent thread once one appears.
     LaunchedEffect(threads.size == 0, activeThreadId) {
         // Latest LIVE thread only — an archived thread kept in the list for unresolved work
@@ -349,20 +334,17 @@ fun ChatScreen(
                         )
                         AssistChip(
                             onClick = {
-                                autoSpeak = !autoSpeak
-                                speechPrefs.edit { putBoolean(prefAutoSpeak, autoSpeak) }
-                                if (!autoSpeak) viewModel.stopReadAloud()
+                                setAutoSpeak(!autoSpeak)
                             },
                             label = { Text(if (autoSpeak) "Auto-speak: on" else "Auto-speak") },
                             modifier = Modifier.semantics {
                                 contentDescription = if (autoSpeak)
-                                    "Auto-speak replies is on. Tap to stop reading replies aloud."
-                                else "Auto-speak is off. Tap to have every reply read aloud in English."
+                                    "Auto-speak is on. Tap to turn it off."
+                                else "Auto-speak is off. Tap to read new typed replies aloud while this chat is open."
                             },
                         )
                         TextButton(onClick = {
-                            autoSpeak = false
-                            speechPrefs.edit { putBoolean(prefAutoSpeak, false) }
+                            setAutoSpeak(false)
                             viewModel.cancelCommand()
                         }, modifier = Modifier.semantics { contentDescription = "Cancel the current request and turn off automatic reply reading" }) { Text("Stop") }
                         if (isReadingReply) {

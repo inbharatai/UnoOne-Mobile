@@ -335,7 +335,7 @@ class ModelStatusViewModel(
         // Downloads stage to local storage only and must not be blocked by a memory ESTIMATE
         // (the activation lane re-applies the full load admission with real receipts).
         val gate = if (pendingLoadCheck) check.physicalPreview else check.downloadPreview
-        if (!gate.allowed) { _resultMessage.value = "Device Check denied: ${gate.reason}"; return }
+        if (!gate.allowed) { _resultMessage.value = setupGuidance(gate.reason).message; return }
         if (pendingLoadCheck) {
             pendingLoadCheck = false
             if (modelManager.approveManualInstall(id, false)) {
@@ -375,7 +375,8 @@ class ModelStatusViewModel(
         val percent: Int = 0,
         val meteredAsk: Boolean = false,
         val done: Boolean = false,
-        val failed: Boolean = false
+        val failed: Boolean = false,
+        val incompatible: Boolean = false
     )
 
     private val _express = MutableStateFlow<ExpressState?>(null)
@@ -470,8 +471,10 @@ class ModelStatusViewModel(
                 return@launch
             }
             val gate = check.downloadPreview
-            if (!gate.allowed) {
-                _express.value = ExpressState(modelId, false, "Download paused. ${gate.reason}", failed = true)
+            val block = automaticSetupBlock(gate.allowed, gate.reason,
+                check.probe.totalRam.measured(), check.profile.minimumTotalRam)
+            if (block != null) {
+                _express.value = ExpressState(modelId, false, block.message, failed = true, incompatible = block.incompatible)
                 return@launch
             }
             val connectivity = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
@@ -525,7 +528,7 @@ class ModelStatusViewModel(
                 return
             }
         }
-        if (result == null || bundleId.isNullOrBlank() || !AgentRuntimeGate.isEnabled() ||
+        if (bundleId.isNullOrBlank() || !AgentRuntimeGate.isEnabled() ||
             result.outputData.getString(ModelDownloadWorker.KEY_MODEL_ID) != modelId) {
             _express.value = ExpressState(modelId, false, "Check the download in Model status.", failed = true)
             return

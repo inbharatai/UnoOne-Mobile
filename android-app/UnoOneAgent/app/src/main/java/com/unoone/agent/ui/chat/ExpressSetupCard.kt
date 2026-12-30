@@ -87,7 +87,8 @@ fun ExpressSetupCard(
                     }
                 }
                 state.failed -> {
-                    Text("Setup needs one more step", style = MaterialTheme.typography.titleSmall)
+                    Text(if (state.incompatible) "Automatic setup unavailable" else "Setup needs one more step",
+                        style = MaterialTheme.typography.titleSmall)
                     Text(state.phase, style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = 4.dp))
                     Row(
@@ -95,12 +96,12 @@ fun ExpressSetupCard(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Button(onClick = { onExpress(modelId) }) {
+                        if (!state.incompatible) Button(onClick = { onExpress(modelId) }) {
                             Text(if (state.phase.contains("fail", ignoreCase = true) ||
                                 state.phase.contains("cancel", ignoreCase = true))
                                 "Resume setup" else "Try again")
                         }
-                        TextButton(onClick = onDismiss) { Text("Later") }
+                        TextButton(onClick = onDismiss) { Text(if (state.incompatible) "Dismiss" else "Later") }
                     }
                 }
             }

@@ -82,11 +82,11 @@ class VoiceModule(private val context: Context) {
     }
 
     /** A fresh capability is returned only after native admission succeeds. */
-    fun startCapture(context: Context, scope: CoroutineScope, trace: LatencyToken? = null): Result<CaptureHandle> {
+    fun startCapture(context: Context, scope: CoroutineScope, trace: LatencyToken? = null, inputLocale: String? = null): Result<CaptureHandle> {
         if (closed.get() || speechRoutingUncertain || languageChanging || !SpeechNativeSafety.isSafe()) return Result.Error("Voice module is shut down or routing is uncertain")
         val handle = CaptureHandle()
         VoiceLatency.recorder.mark(trace, LatencyStage.MIC_START_REQUEST)
-        return when (val result = captureOwnership.acquire(handle, { stopRecordingNative(); Unit }) { if (closed.get()) Result.Error("Voice module is shut down") else startRecordingNative(context, scope) }) {
+        return when (val result = captureOwnership.acquire(handle, { stopRecordingNative(); Unit }) { if (closed.get()) Result.Error("Voice module is shut down") else startRecordingNative(context, scope, inputLocale) }) {
             is Result.Error -> result
             is Result.Success -> {
                 if (handle.revoked.get() || closed.get()) {
@@ -104,7 +104,7 @@ class VoiceModule(private val context: Context) {
      *  alive-or-absent (never assumed dead); once retained, the probe tracks the capture itself —
      *  a leaked, revoked or replaced capture can no longer hold the mic hostage. */
     suspend fun startForegroundCapture(context: Context, scope: CoroutineScope, trace: LatencyToken? = null,
-        cue: suspend () -> Unit = {}): Result<CaptureHandle> {
+        inputLocale: String? = null, cue: suspend () -> Unit = {}): Result<CaptureHandle> {
         val pause = Any()
         val claimingJob = kotlinx.coroutines.currentCoroutineContext()[kotlinx.coroutines.Job]
         val alive = java.util.concurrent.atomic.AtomicReference<(() -> Boolean)?>(
@@ -115,7 +115,7 @@ class VoiceModule(private val context: Context) {
             if (!VoiceService.yieldPassiveCapture(pause)) return Result.Error("Microphone drain not acknowledged")
             cue()
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
-            val result = startCapture(context, scope, trace)
+            val result = startCapture(context, scope, trace, inputLocale)
             if (result is Result.Success) {
                 val handle = result.data
                 alive.set({ captureOwnership.current() === handle && !handle.revoked.get() })
@@ -391,7 +391,7 @@ class VoiceModule(private val context: Context) {
         }
     }
 
-    private fun startRecordingNative(context: Context, scope: CoroutineScope): Result<Unit> = synchronized(audioAdmission) {
+    private fun startRecordingNative(context: Context, scope: CoroutineScope, inputLocale: String?): Result<Unit> = synchronized(audioAdmission) {
         if (closed.get() || speechRoutingUncertain || languageChanging || !SpeechNativeSafety.isSafe()) return Result.Error("Voice module is shut down or routing is uncertain")
         if (isSpeechBusy()) return Result.Error("Speech is still completing; retry microphone when ready")
         if (callActive()) return Result.Error("Voice capture unavailable during a call")
@@ -406,8 +406,8 @@ class VoiceModule(private val context: Context) {
         // every Listen tap refused and the caller only logged it — the chip looked dead. The
         // persisted policy (default ON, honest announced engage) opens the emergency path here;
         // the refusal text now only appears when the user explicitly turned the fallback off.
-        val systemRecognizerUsed = sttEngine == null &&
-            SystemSttFallbackPolicy.enabled(context)
+        val systemRecognizerUsed = inputLocale != null ||
+            (sttEngine == null && SystemSttFallbackPolicy.enabled(context))
         return if (systemRecognizerUsed) {
             val engine = androidStt ?: AndroidSttEngine(context).also { androidStt = it }
             val initResult = engine.initialize()
@@ -418,7 +418,7 @@ class VoiceModule(private val context: Context) {
 
             activeSttJob.set(scope.async(Dispatchers.Main) {
                 engine.transcribeOnce(
-                    locale = Locale.forLanguageTag(VoiceLanguage.localeTag(currentLanguage())),
+                    locale = Locale.forLanguageTag(inputLocale ?: VoiceLanguage.localeTag(currentLanguage())),
                     onAmplitude = ::dispatchAmplitude
                 )
             })

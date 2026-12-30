@@ -1,6 +1,6 @@
 # UnoOne Mobile · Signed beta device checklist
 
-**0.13.0-beta.1 · Build 17 · Android 9+ · ARM64**
+**0.13.0-beta.1 · Build 19 · Android 9+ · ARM64**
 
 Use the same signed APK for everyone. Its package is `com.unoone.agent.beta`. A second installation or a private unlock code is unnecessary. Each person chooses which Android permissions and accounts to connect. The [setup guide](../../../README.md#1-check-your-phone) and [test record](../../../TESTING.md) cover the current package.
 
@@ -9,9 +9,16 @@ Use the same signed APK for everyone. Its package is `com.unoone.agent.beta`. A 
 1. Check the download against the release checksum. Open **UnoOne Mobile** with the purple eye O. Record the Android version, available storage and RAM.
 2. On unmetered Wi-Fi choose **Automatic model setup**. Watch the 2.59 GB Gemma 4 E2B transfer in **Model status**. Confirm that a local response works. If the model is installed but idle, load it there and review the phone’s battery settings.
 3. Save a harmless fact, start a new chat and ask for it again. Set a two-minute reminder and check for the notification after leaving the app.
-4. For offline speech, install the voice pack and listen to a long reply. Try **Stop**. For mail, open **Mail accounts** and use **Connect and test** only with a test account you control. Keep credentials out of reports.
+4. For offline speech, install the voice pack and listen to a long reply. In private, check that **Auto-speak** starts on unless previously disabled. Type a new question. Test **Stop reading** and verify that opening an old chat stays silent. Turn **Auto-speak** off, type a new question and test **Read last reply** manually. Choose your preferred setting before leaving. For mail, open **Mail accounts** and use **Connect and test** only with a test account you control. Keep credentials out of reports.
 5. Leave **Auto-send my updates to myself** off and confirm local alerts work. To test WhatsApp, review Android Accessibility first. It can read visible screens and operate other apps. Use your own number with country code. The switch can save your choice while disconnected. Delivery requires a connection and an unlocked screen.
 6. After opting in, **Test my WhatsApp setup** shows the last four digits and asks for confirmation. Confirm only for your own number. Check **Message yourself** for the single test. If the result is uncertain, inspect the chat before doing anything else. Separately opt into due titles if desired. Turning off daily updates must revoke both choices.
+
+## Microphone checks
+
+- Ask “What is the day today?” and “Who is Mahatma Gandhi?” at normal speed. Try the same questions using the keyboard. If the transcript changes, compare what was heard, any proposed correction and the final answer separately.
+- Enable **Review voice before sending** in **Settings → Appearance & voice**. Speak “Open Gmail”. Dismiss the result. Verify no app opened and no chat entry was created. Check that accepting a suggestion fills the empty composer and waits for Send. Clear the draft.
+- On Android 12 or later, try a supported regional English profile under **Microphone**. A missing offline pack should leave a way back to **UnoOne offline**. Verify that the mic works again and that stopping speech still works.
+- Report only fictional examples and app settings. Exclude private voice recordings, chat screenshots and account identifiers.
 
 ## Earlier development evidence
 

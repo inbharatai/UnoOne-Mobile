@@ -248,6 +248,10 @@ class AgentViewModel(
         vm.dismissOrganizerRequest()
         android.os.Handler(android.os.Looper.getMainLooper()).post { vm.stopHandsFreeSession(announce = false) }
     }
+    private val _speechReviews = kotlinx.coroutines.flow.MutableSharedFlow<com.unoone.agent.voice.SpeechReview>(extraBufferCapacity = 1)
+    internal val speechReviews: kotlinx.coroutines.flow.SharedFlow<com.unoone.agent.voice.SpeechReview> = _speechReviews
+    private var reviewManualInput = false
+    private var englishManualInput = false
     private var recordingGeneration: Long? = null
     private var captureTrace: LatencyToken? = null
     private var captureIngress: com.unoone.agent.core.voice.VoiceIngress? = null
@@ -270,13 +274,18 @@ class AgentViewModel(
             captureTrace = captureIngress?.let { VoiceLatency.recorder.forRequest(it.requestId) }
             VoiceLatency.recorder.mark(captureTrace, LatencyStage.MIC_REQUEST)
             if (captureStarting !== startOwner || generation != GlobalTaskCancellation.generation) return@launch
-            val result = voiceModuleInstance.startForegroundCapture(context, viewModelScope, captureTrace) {
+            val options = com.unoone.agent.ui.chat.MicrophoneOptions
+            val inputLocale = options.locale(context)
+            reviewManualInput = options.review(context)
+            englishManualInput = inputLocale != null || voiceModuleInstance.currentLanguage() == "en"
+            val result = voiceModuleInstance.startForegroundCapture(context, viewModelScope, captureTrace, inputLocale) {
                 if (com.unoone.agent.voice.ListeningCuePolicy.selected(context) == com.unoone.agent.voice.ListeningCue.SPOKEN) {
                     VoiceLatency.recorder.mark(captureTrace, LatencyStage.CUE_REQUEST)
                     // 2026-11-15 owner cure: when the offline ASR model is missing and the
                     // on-device system recognizer takes over, the engage is spoken honestly —
                     // never a silent move off the fully-offline lane.
-                    val cueText = if (voiceModuleInstance.systemSttFallbackEngaged())
+                    val cueText = if (inputLocale != null) "Listening on this device. Say one command."
+                    else if (voiceModuleInstance.systemSttFallbackEngaged())
                         com.unoone.agent.voice.SystemSttFallbackPolicy.NOTICE
                     else "Listening. Say one command."
                     check(voiceModuleInstance.speakAwait(cueText, trace = captureTrace) !is Result.Error)
@@ -324,14 +333,20 @@ class AgentViewModel(
                 if (result is Result.Success && com.unoone.agent.voice.VoiceControlPolicy.isStop(result.data)) { routed = true; routeVoiceInput(result.data, captured, trace); return@launch }
                 if (generation != GlobalTaskCancellation.generation || !AgentRuntimeGate.isEnabled()) return@launch
                 if (result is Result.Success && result.data.isNotBlank()) {
-                    if (!com.unoone.agent.voice.UtteranceCompletionPolicy.reliable(result.data, voiceModuleInstance.lastSttConfidence)) {
+                    val review = if (captured.liveReviewId == null)
+                        com.unoone.agent.voice.VoiceVocabulary.review(result.data, reviewManualInput, englishManualInput)
+                    else null
+                    if (review != null) {
+                        // No execution, approval, automatic replay or history write from a suspected mishearing.
+                        _speechReviews.emit(review)
+                    } else if (!com.unoone.agent.voice.UtteranceCompletionPolicy.reliable(result.data, voiceModuleInstance.lastSttConfidence)) {
                         reportHearingFailure(com.unoone.agent.voice.UtteranceCompletionPolicy.UNCLEAR)
                     } else {
                         routed = true
                         routeVoiceInput(result.data, captured, trace)
                     }
                 } else if (result is Result.Error) {
-                    reportHearingFailure("I could not transcribe that. Check hearing and speech in Settings.")
+                    reportHearingFailure("I could not transcribe that. Try again or choose UnoOne offline in Settings, Appearance and voice.")
                 } else {
                     reportHearingFailure("I did not catch any words. Please try again.")
                 }
@@ -856,7 +871,7 @@ class AgentViewModel(
         _isListening.value = false
         val res = voiceModuleInstance.stopAndTranscribe(owner, trace)
         if (res is Result.Error) {
-            reportHearingFailure("I could not transcribe that. Check hearing and speech in Settings.")
+            reportHearingFailure("I could not transcribe that. Try again or choose UnoOne offline in Settings, Appearance and voice.")
             return null
         }
         val transcript = (res as? Result.Success)?.data?.trim()

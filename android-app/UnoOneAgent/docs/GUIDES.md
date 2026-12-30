@@ -1,10 +1,10 @@
 # UnoOne video transcripts
 
-[Back to the README](../README.md) · [Open the offline player](watch.html)
+[Back to the README](../README.md) · Open `watch.html` from the extracted docs folder for offline playback.
 
 All three MP4s are silent. Each chapter in the first two videos lasts six seconds. The text below includes the instructions shown on screen.
 
-## [Your first conversation](media/tour.mp4)
+## [Your first conversation](https://www.inbharat.ai/unoone/mobile#watch-tour)
 
 Five earlier beta screens show model selection, a question about photosynthesis, playback, a shopping note and the library.
 
@@ -14,9 +14,9 @@ Five earlier beta screens show model selection, a question about photosynthesis,
 - **0:18 · Save a note as you talk.** Try a shopping list with milk and bread. Look for the saved confirmation, then check the note in the menu.
 - **0:24 · Pick up where you left off.** Open Conversations for earlier threads, Notes for saved items or Reminders to review upcoming alerts.
 
-## [Reminders to WhatsApp](media/reminders.mp4)
+## [Reminders to WhatsApp](https://www.inbharat.ai/unoone/mobile#watch-reminders)
 
-An illustrated guide to self-updates on the private Accessibility build. These diagrams use an example reminder.
+An illustrated guide to WhatsApp self-updates through optional Android Accessibility. These diagrams use an example reminder.
 
 - **0:00 · Set a reminder in UnoOne.** Allow notifications. Ask for a timed reminder and check the date and time in the confirmation.
   - Water the basil · In 2 minutes · Local notification · Works without WhatsApp
@@ -33,7 +33,7 @@ An illustrated guide to self-updates on the private Accessibility build. These d
 
 To revoke WhatsApp access for both kinds of message, switch off **Auto-send my updates to myself**. Changing the number also revokes approval. Check WhatsApp separately for drafts or messages already shared.
 
-## [From UnoOne to Calculator](media/device.mp4)
+## [From UnoOne to Calculator](https://www.inbharat.ai/unoone/mobile#watch-device)
 
 This earlier Android screen recording was recovered from an incomplete video. Its original frame timestamps were missing. The clip is retimed, and calculator history is hidden. It illustrates an app change. No command audio or response timing is available.
 

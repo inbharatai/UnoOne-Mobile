@@ -519,8 +519,30 @@ fun SettingsScreen(
             }
             HorizontalDivider()
             Spacer(modifier = Modifier.height(8.dp))
-            // Input recognition remains bilingual. This picker controls only the language used for
-            // local replies and TTS, and therefore never reloads the bilingual recognizer.
+            val micOptions = com.unoone.agent.ui.chat.MicrophoneOptions
+            var inputLocale by remember { mutableStateOf(micOptions.locale(context).orEmpty()) }
+            var reviewInput by remember { mutableStateOf(micOptions.review(context)) }
+            val locales = com.unoone.agent.voice.VoiceVocabulary.locales
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                DropdownPicker(
+                    label = "Microphone",
+                    selectedLabel = locales.getValue(inputLocale),
+                    options = locales.toList(),
+                    onSelect = { micOptions.setLocale(context, it); inputLocale = it }
+                )
+                Text("Choose an English region to use Android’s on-device recognizer for the mic button. It needs a supported offline language on this phone. Choose UnoOne offline to return to your voice pack. Hey Uno uses its own pack.",
+                    style = MaterialTheme.typography.bodySmall)
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("Review voice before sending", Modifier.weight(1f))
+                Switch(checked = reviewInput, onCheckedChange = {
+                    micOptions.setReview(context, it)
+                    reviewInput = it
+                }, modifier = Modifier.semantics { contentDescription = "Review voice before sending" })
+            }
+            Text("For the mic button, edit the transcript first. Stop and active approval prompts keep their usual behavior.",
+                style = MaterialTheme.typography.bodySmall)
+            HorizontalDivider()
             val langLabel = VoiceLanguage.SUPPORTED.firstOrNull { it.code == voiceLanguage }?.display
                 ?: VoiceLanguage.displayName(voiceLanguage)
             DropdownPicker(

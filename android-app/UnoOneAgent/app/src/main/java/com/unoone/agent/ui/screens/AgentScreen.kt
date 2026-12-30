@@ -242,6 +242,11 @@ fun AgentScreen(
     val threadRef = remember { java.util.concurrent.atomic.AtomicReference<String?>(null) }
     threadRef.set(activeThreadId)
     val threadProvider: () -> String? = remember { { threadRef.get() } }
+    if (isAgentEnabled && !personalMode) {
+        com.unoone.agent.ui.chat.ReviewMicrophoneInput(viewModel, activeThreadId, textInput.isNotEmpty()) { corrected ->
+            if (textInput.isEmpty()) textInput = corrected
+        }
+    }
     DisposableEffect(Unit) {
         viewModel.wireActiveThread(threadProvider)
         onDispose { viewModel.unwireActiveThread(threadProvider) }
@@ -254,6 +259,11 @@ fun AgentScreen(
     }
 
     var cameraReadOpen by rememberSaveable { mutableStateOf(false) }
+    val isReadingReply by viewModel.isReadingReply.collectAsState()
+    val (autoSpeak, setAutoSpeak) = com.unoone.agent.ui.chat.rememberAutoSpeak(
+        viewModel, activeThreadId, threadProvider,
+        isAgentEnabled && !isListening && !isHandsFree && !personalMode && !cameraReadOpen && drawerState.isClosed
+    )
     var cameraStopped by rememberSaveable { mutableStateOf(false) }
     // Engine readiness and microphone permission are independent. Recheck on
     // return from Android settings, including one-time permission revocation.
@@ -476,6 +486,7 @@ fun AgentScreen(
             }
             var askResearch by remember { mutableStateOf(false) }
             val stop: () -> Unit = {
+                viewModel.stopReadAloud()
                 askResearch = false
                 if (isListening || isHandsFree) viewModel.stopHandsFreeSession(announce = false)
                 viewModel.cancelCommand()
@@ -572,6 +583,22 @@ fun AgentScreen(
                     Box(contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.Stop, "Stop and cancel")
                     }
+                }
+            }
+            if (isAgentEnabled && !cameraReadOpen && !personalMode && !isListening && !isHandsFree) {
+                Row(
+                    Modifier.widthIn(max = 800.dp).fillMaxWidth().padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Auto-speak", style = MaterialTheme.typography.labelLarge)
+                        Text(if (autoSpeak) "On · Typed replies play aloud" else "Off · Tap to hear a reply", style = MaterialTheme.typography.bodySmall)
+                    }
+                    if (isReadingReply) TextButton(onClick = { viewModel.stopReadAloud() }) { Text("Stop reading") }
+                    androidx.compose.material3.Switch(
+                        checked = autoSpeak, onCheckedChange = setAutoSpeak,
+                        modifier = Modifier.semantics { contentDescription = "Auto-speak new typed replies" }
+                    )
                 }
             }
             if (askResearch && !cameraReadOpen && !isProcessing && isAgentEnabled) {
@@ -939,7 +966,7 @@ fun AgentScreen(
 
                     val canVerify = remember(appContext) { com.unoone.agent.distribution.DistributionPolicy.allowsDeviceAutomation(appContext) }
                     if (canVerify && isAgentEnabled && accessibilityReady == false) {
-                        Text(com.unoone.agent.phonecontrol.ScreenAccess.DISCONNECTED,
+                        Text("Optional device control is off. Accessibility lets UnoOne read screens and operate other apps for approved actions. You can use local chat without it.",
                             style = MaterialTheme.typography.bodyMedium)
                         OutlinedButton(onClick = {
                             runCatching {

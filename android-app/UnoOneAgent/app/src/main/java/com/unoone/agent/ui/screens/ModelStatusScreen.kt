@@ -471,7 +471,7 @@ internal fun ModelConsentDialog(viewModel: ModelStatusViewModel) {
                 Text(if (loading) "Use the copy on this phone. Startup checks memory and runs a short local test."
                     else "Download to this phone. The model needs a separate startup check before use.")
                 Text("Approval lasts up to 24 hours for this profile and its storage limits. Model terms still apply.")
-                if (!gate.allowed) Text(gate.reason)
+                if (!gate.allowed) Text(com.unoone.agent.ui.viewmodel.setupGuidance(gate.reason).message)
                 Text(check.summary(), modifier = Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodySmall)
             }
         },

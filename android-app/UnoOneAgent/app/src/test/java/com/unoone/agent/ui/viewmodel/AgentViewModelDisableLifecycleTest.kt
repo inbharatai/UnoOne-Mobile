@@ -102,7 +102,7 @@ class AgentViewModelDisableLifecycleTest {
     fun disableWhileListeningStopsCaptureAndResetsState() = runTest {
         val fixture = fixture(enabled = true)
         val owner = mock<VoiceModule.CaptureHandle>()
-        whenever(fixture.voice.startForegroundCapture(any(), any(), anyOrNull(), any()))
+        whenever(fixture.voice.startForegroundCapture(any(), any(), anyOrNull(), anyOrNull(), any()))
             .thenReturn(Result.Success(owner))
 
         fixture.viewModel.startListening(mock<Context>())

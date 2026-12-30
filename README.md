@@ -17,6 +17,12 @@
 
 UnoOne runs local chat on your Android phone. No UnoOne account is required. You can start with text and reminders, then add speech, calendar access, Gmail or WhatsApp individually. Model downloads and connected services use the network.
 
+| [![Auto-speak and the SmartDeploy button on Home](brand/beta-home.png)](brand/beta-home.png) | [![India English and review before sending in Settings](brand/beta-voice.png)](brand/beta-voice.png) | [![Water basil reminder with Android delivery time](brand/beta-reminders.png)](brand/beta-reminders.png) |
+| :---: | :---: | :---: |
+| **1 · Set up the model** | **2 · Check what UnoOne heard** | **3 · Confirm delivery** |
+
+These are build 19 screens from a clean Android emulator. The voice example shows the optional India setting. The phone reminder uses fictional data. [See what was tested](TESTING.md).
+
 ## 1. Check your phone
 
 | Before you install | What you need |
@@ -36,6 +42,8 @@ Use the official release APK and compare its SHA-256 with the published checksum
 3. In **Ask UnoOne**, type *What is 19 plus 23?* Look for **42**. Try *Describe a tiger* to check a longer reply.
 4. For a deeper check, select **Model status → Run Self-Test**. Wait for the result next to the model. It checks a summary, an app-opening request and a draft with a missing recipient. It does not open another app or send an email.
 
+**Setup unavailable?** Check **Model status** before trying another download. SmartDeploy checks the runtime and installed memory before starting an automatic transfer. An incompatible processor or too little installed RAM needs a different device. For a network interruption, reconnect to unmetered Wi-Fi. A low free-memory warning can clear after closing other apps. Accessibility is optional for local chat.
+
 **Returning after a restart?** If the file is installed but the model is off, open **Model status** and load it there. For automatic loading, review **Battery optimization → All apps → UnoOne Mobile → Don’t optimize**. This can increase battery use. If a download paused, reconnect to Wi-Fi and reopen **Model status** before starting another transfer.
 
 ## 3. Save a detail and hear a reply
@@ -44,8 +52,9 @@ Use the official release APK and compare its SHA-256 with the published checksum
 
 - **Memory** — Say or type *Remember that my bicycle is teal.* Start a new conversation and ask *What color is my bicycle?* Saved facts and conversation history are separate. Basic recall works best with direct questions using the original words.
 - **Voice** — Tap **Set up offline voice** and review the English pack. UnoOne downloads and verifies the pronunciation dictionary separately. Grant microphone access when you want to speak. If the status says **Model ready · mic off**, tap the microphone. If Android no longer prompts you, tap **Review microphone permission** and open **Permissions → Microphone**. You can keep typing without microphone access.
-- **If a word sounds wrong** — Check the transcript. Try *What day is it today?* and compare the weekday and date. The offline English recognizer compares several possible transcriptions. You can always type a correction. Check names, numbers and times before approving an action.
-- **Playback** — Ask for a short story. Tap **Read last reply** to hear it in short parts. **Stop** interrupts playback. For hands-free mode, say *Hey Uno*, wait for the cue and then ask your question.
+- **Hearing typed replies** — **Auto-speak is on by default** for new typed replies in the open chat. An earlier choice to switch it off is preserved. People nearby may hear them. Switch it off on Home before asking about private information. Conversations uses the same setting. **Stop reading** interrupts the current reply. **Read last reply** plays one answer manually. Long replies are read in parts, up to 2,400 characters.
+- **If UnoOne mishears you** — Let the cue finish and wait until the mic is listening. On **Settings → Appearance & voice**, enable **Review voice before sending** to edit mic input before tapping Send. A close match to a supported name or app can also show **Check what I heard**. Choosing a suggestion only fills an empty chat box. Check the wording and tap **Send** yourself.
+- **Accents** — On Android 12 or later, the **Microphone** picker also offers English regions for Android’s on-device recognizer. Availability depends on the phone and installed offline languages. Select **UnoOne offline** to return to the downloaded voice pack. Regional input and review apply to the mic button. For hands-free use, say *Hey Uno*, wait for the cue and ask your question. Stop commands and active approval prompts keep their usual behavior.
 
 ## 4. Try a two-minute reminder
 
@@ -86,11 +95,11 @@ Never put a password in chat, a screenshot or a bug report. Replies may be audib
 | :---: | :---: | :---: | :---: |
 | **Ask and listen** | **Save a note** | **Find it later** | **Check your phone** |
 
-| [![Your first conversation](android-app/UnoOneAgent/docs/media/tour.png)](android-app/UnoOneAgent/docs/media/tour.mp4) | [![Reminders to WhatsApp](android-app/UnoOneAgent/docs/media/reminders.png)](android-app/UnoOneAgent/docs/media/reminders.mp4) | [![Opening Calculator](android-app/UnoOneAgent/docs/media/device.png)](android-app/UnoOneAgent/docs/media/device.mp4) |
+| [![Your first conversation](android-app/UnoOneAgent/docs/media/tour.png)](https://www.inbharat.ai/unoone/mobile#watch-tour) | [![Reminders to WhatsApp](android-app/UnoOneAgent/docs/media/reminders.png)](https://www.inbharat.ai/unoone/mobile#watch-reminders) | [![Opening Calculator](android-app/UnoOneAgent/docs/media/device.png)](https://www.inbharat.ai/unoone/mobile#watch-device) |
 | :---: | :---: | :---: |
-| [Your first conversation · 30 s](android-app/UnoOneAgent/docs/media/tour.mp4) | [Reminders to WhatsApp · 36 s](android-app/UnoOneAgent/docs/media/reminders.mp4) | [Opening Calculator · 10 s](android-app/UnoOneAgent/docs/media/device.mp4) |
+| [Your first conversation · 30 s](https://www.inbharat.ai/unoone/mobile#watch-tour) | [Reminders to WhatsApp · 36 s](https://www.inbharat.ai/unoone/mobile#watch-reminders) | [Opening Calculator · 10 s](https://www.inbharat.ai/unoone/mobile#watch-device) |
 
-The screenshots and silent clips show an earlier development build. The WhatsApp guide uses illustrations. The Calculator recording was retimed and its history hidden. [Read the transcripts](android-app/UnoOneAgent/docs/GUIDES.md) or open the [offline player](android-app/UnoOneAgent/docs/watch.html) in a browser after cloning.
+The four gallery screenshots and three silent clips in this section show an earlier development build. The WhatsApp guide uses illustrations. The Calculator recording was retimed and its history hidden. [Read the transcripts](android-app/UnoOneAgent/docs/GUIDES.md) or open `android-app/UnoOneAgent/docs/watch.html` from an extracted copy to watch all three offline.
 
 The animated guides above are illustrations. Each has written steps and a still view for readers who prefer reduced motion.
 
@@ -118,8 +127,9 @@ For a debug APK, follow the [native build instructions](android-app/UnoOneAgent/
 | --- | --- |
 | [Signed Android beta](TESTING.md) | One Xiaomi 14. E2B downloaded, resumed and loaded. Local replies, a saved fact and an Android reminder worked. Build 17 kept the installed model and passed all three planning checks on CPU. |
 | WhatsApp | One self-test reached **Message yourself**. UnoOne reported pressing Send and WhatsApp showed **Read**. The two daily slots and a due-title copy still need a full run on this signed build. |
-| Automated tests | **2,381 passed** across 11 debug modules, 14 skipped. **1,334 passed** for the signed variant’s app tests, two skipped. Zero failures. The suites overlap. |
-| Still to verify | Live Gmail login on this install, Calendar with permission, real speakers on the new voice decoder, other manufacturers and lower-memory devices. [Device checklist](android-app/UnoOneAgent/docs/BETA.md) |
+| [Offline emulator](TESTING.md#offline-first-run-and-update-checks) | Fresh setup, update in place, shared Auto-speak setting, regional input picker, unsupported-device guidance and two background reminders. Audio and the E2B model were unavailable in the emulator. |
+| Automated tests | **2,393 passed** across 11 debug modules, 14 skipped. **1,340 passed** for the signed variant’s app tests, two skipped. Zero failures. The suites overlap. |
+| Still to verify | Build 19 on a physical phone, including audible Auto-speak, regional input, scheduled delivery, Gmail login and Calendar. Other manufacturers and lower-memory devices also need testing. [Device checklist](android-app/UnoOneAgent/docs/BETA.md) |
 
 [Reproduce the checks](TESTING.md#reproduce-locally) · [GitHub Actions](https://github.com/inbharatai/UnoOne-Mobile/actions/workflows/checks.yml) · [Build differences](NOTICE.md) · [Roadmap](ROADMAP.md)
 

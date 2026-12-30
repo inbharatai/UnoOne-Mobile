@@ -36,9 +36,12 @@ def check_native(name, data):
 # Release smoke check. These names and English entry points must survive R8.
 # Finding them cannot establish account access, permissions or delivery.
 PUBLIC_FEATURES = {
-    "SmartDeploy": ("Lcom/unoone/agent/model/ModelDownloadWorker;", "Automatic model setup"),
+    "SmartDeploy": ("Lcom/unoone/agent/model/ModelDownloadWorker;", "Automatic model setup",
+                    "Automatic setup unavailable", "Optional device control is off"),
     "voice": ("Lcom/unoone/agent/voice/VoiceService;", "Set up offline voice",
-              "Review microphone permission", "modified_beam_search", "If you meant the day"),
+              "Review microphone permission", "modified_beam_search", "If you meant the day",
+              "Auto-speak new typed replies", "Review voice before sending", "Check what I heard",
+              "manual_offline_locale", "speak_replies_auto"),
     "mail": ("imap.gmail.com", "Connect and test"),
     "self-chat": ("Lcom/unoone/agent/life/SelfDigestWorker;", "Auto-send my updates to myself",
                   "Test my WhatsApp setup", "UnoOne beta self-test"),
@@ -72,7 +75,7 @@ def check_apk(apk, variant, certificate, kit):
     public = variant == "public-beta"
     with_service = public or variant == "accessibility"
     package = "com.unoone.agent.beta" if public else "com.unoone.agent"
-    code = 17 if public else 13
+    code = 19 if public else 13
     version = "0.13.0-beta.1" if public else "0.12.0-beta" + ("-accessibility" if with_service else "")
     require(f"package: name='{package}' versionCode='{code}' versionName='{version}'" in badging,
             "Wrong app, build number or variant")

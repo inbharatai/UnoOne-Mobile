@@ -17,11 +17,11 @@ Ask a question out loud, remember a detail for later or set a reminder without l
 
 ## Watch the guides
 
-| [![Play Your first conversation](docs/media/tour.png)](docs/media/tour.mp4) | [![Play Reminders to WhatsApp](docs/media/reminders.png)](docs/media/reminders.mp4) | [![Play From UnoOne to Calculator](docs/media/device.png)](docs/media/device.mp4) |
+| [![Play Your first conversation](docs/media/tour.png)](https://www.inbharat.ai/unoone/mobile#watch-tour) | [![Play Reminders to WhatsApp](docs/media/reminders.png)](https://www.inbharat.ai/unoone/mobile#watch-reminders) | [![Play From UnoOne to Calculator](docs/media/device.png)](https://www.inbharat.ai/unoone/mobile#watch-device) |
 | :--- | :--- | :--- |
-| **[Your first conversation · 30 s](docs/media/tour.mp4)**<br>Set up a model, ask a question, replay an answer and save a note. | **[Reminders to WhatsApp · 36 s](docs/media/reminders.mp4)**<br>Review the two approvals and see what can happen when a reminder is due. | **[From UnoOne to Calculator · 10 s](docs/media/device.mp4)**<br>See the phone switch from Local Models to Calculator. |
+| **[Your first conversation · 30 s](https://www.inbharat.ai/unoone/mobile#watch-tour)**<br>Set up a model, ask a question, replay an answer and save a note. | **[Reminders to WhatsApp · 36 s](https://www.inbharat.ai/unoone/mobile#watch-reminders)**<br>Review the two approvals and see what can happen when a reminder is due. | **[From UnoOne to Calculator · 10 s](https://www.inbharat.ai/unoone/mobile#watch-device)**<br>See the phone switch from Local Models to Calculator. |
 
-All three clips are silent. The tour uses earlier beta screenshots. The WhatsApp guide illustrates the flow. The phone clip is a recovered recording from an earlier build with recreated timing and calculator history hidden. [Read the transcripts](docs/GUIDES.md) or open [the offline player](docs/watch.html) in a browser after extracting the files.
+All three clips are silent. The tour uses earlier beta screenshots. The WhatsApp guide illustrates the flow. The phone clip is a recovered recording from an earlier build with recreated timing and calculator history hidden. [Read the transcripts](docs/GUIDES.md) or open `docs/watch.html` from the extracted folder to watch offline.
 
 ## Get started
 
@@ -62,7 +62,7 @@ Use the **OPEN-FIRST.html** page in the extracted test kit for a phone checklist
 | “Remind me in 2 minutes to water the basil.” | Review the time, check **Reminders** and wait for the phone notification. |
 | “Remind me every day at 9 AM to stretch.” | Check that the entry repeats. Pause or cancel it after testing. |
 | “What is on my calendar today?” | Compare the answer with your calendar. A missing permission can leave events unreadable. |
-| “Write a short story about a lighthouse.” | Tap **Read last reply**. Use **Stop** to interrupt playback. |
+| “Write a short story about a lighthouse.” | Tap **Read last reply** for one answer. In the current beta, **Auto-speak** on Home starts on for new typed replies. Switch it off in private settings or shared spaces. Use **Stop reading** to interrupt playback. |
 
 While a task is running, the newest follow-up waits in the queue. A notice tells you when it replaces a previous one. **Stop** cancels current work and the queued request. Manage future alerts separately in **Reminders**.
 

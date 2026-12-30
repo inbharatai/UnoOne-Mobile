@@ -102,6 +102,20 @@ def main():
     for path in [*ROOT.glob('*.md'), *ROOT.glob('brand/*.md'), *APP.glob('*.md'), *APP.glob('docs/*.md'),
                  APP / 'docs/watch.html', ROOT / '.github/pull_request_template.md']:
         inspect_document(path)
+    # GitHub renders a repository file view for MP4 and HTML links. Each preview
+    # should open its matching browser player, with an offline copy in the source tree.
+    offline = (APP / 'docs/watch.html').read_text(encoding='utf-8')
+    for doc in (ROOT / 'README.md', APP / 'README.md', APP / 'docs/GUIDES.md'):
+        body = doc.read_text(encoding='utf-8')
+        for clip in ('tour', 'reminders', 'device'):
+            url = f'https://www.inbharat.ai/unoone/mobile#watch-{clip}'
+            expected = 1 if doc.name == 'GUIDES.md' else 2
+            check(body.count(f'({url})') == expected, f'Check {doc.name} walkthrough for {clip}')
+            check(f'id="watch-{clip}"' in offline and f'src="media/{clip}.mp4"' in offline,
+                  f'Missing offline player for {clip}')
+            check((APP / f'docs/media/{clip}.mp4').stat().st_size > 100000,
+                  f'Check video asset for {clip}')
+        check('.mp4)' not in body and 'watch.html)' not in body, f'Use player links in {doc.name}')
     # Exercise the signed APK checker without an SDK, a signing key or a device.
     import runpy
     verifier = runpy.run_path(str(APP / 'scripts/verify_beta.py'))

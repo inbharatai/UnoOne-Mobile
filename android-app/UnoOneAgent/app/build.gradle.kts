@@ -24,7 +24,7 @@ android {
         versionName = if (publicBeta) "0.13.0-beta.1" else "0.12.0-beta"
         if (publicBeta) {
             applicationIdSuffix = ".beta"
-            versionCode = 17
+            versionCode = 19
         }
         // All three integrated brain adapters and the native vault require arm64.
         // Do not package third-party x86/32-bit libraries as misleading partial support.
