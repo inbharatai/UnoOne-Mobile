@@ -99,7 +99,7 @@ object RuleBasedParser {
         """^(?:what(?:'s|\s+is)?\s+(?:the\s+)?(?:current\s+)?time(?:\s+is\s+it)?(?:\s+(?:right\s+)?now)?|what\s+time\s+is\s+it(?:\s+(?:right\s+)?now)?|""" +
             """(?:the\s+)?(?:current\s+)?time(?:\s+now)?|time\s+kya\s+(?:hai|hua)|kitne\s+baje\s+(?:hain|hai))$""", RegexOption.IGNORE_CASE)
     private val dateAsk = Regex(
-        """^(?:what(?:'s|\s+is)?\s+(?:today'?s?\s+date|the\s+date(?:\s+today)?)|what\s+day\s+is\s+(?:it|today)(?:\s+today)?|""" +
+        """^(?:what(?:'s|\s+is)?\s+(?:today'?s?\s+date|the\s+date(?:\s+today)?|(?:the\s+)?(?:date|day)(?:\s+of\s+the\s+week)?\s+today)|what\s+day\s+is\s+(?:it|today)(?:\s+today)?|""" +
             """today'?s\s+date|aaj\s+(?:kya\s+)?(?:tareekh|tarikh|date)\s+(?:kya\s+)?hai|aaj\s+kaun\s*sa\s+din\s+hai)$""", RegexOption.IGNORE_CASE)
 
     /**
@@ -107,12 +107,31 @@ object RuleBasedParser {
      * (journey test: both asks failed with "Local model unavailable" when the brain was not loaded).
      * The answer is read from the device clock at the moment of the ask; nothing is inferred.
      */
+    private val heardDate = Regex(
+        """(?:what(?:'s|s| is) (?:the |that )?(?:day|date)(?: of the week)? today|(?:which|what) (?:day|date)(?: of the week)? is (?:it|today)(?: today)?|(?:tell me|give me) (?:the )?(?:day|date)(?: today)?|(?:what(?:'s|s| is) )?today'?s (?:day|date))""",
+        RegexOption.IGNORE_CASE
+    )
+    private val uncertainDate = Regex("""what(?:'s|s| is) the (?:eight|8|ate) today""", RegexOption.IGNORE_CASE)
+    private val splitToday = Regex("""\bto day\b""", RegexOption.IGNORE_CASE)
+
+    /** A full, read-only voice question can only produce a spoken answer. Never
+     * substitute words in the transcript, an action, a contact or an approval. */
+    fun spokenClockAnswer(transcript: String): String? {
+        if (transcript.length > 120 || '\n' in transcript || '\r' in transcript) return null
+        val clean = splitToday.replace(com.unoone.agent.core.voice.SpokenCommand.clean(transcript), "today")
+        if (uncertainDate.matches(clean)) return "If you meant the day, " + todayReply().replaceFirstChar { it.lowercaseChar() }
+        if (heardDate.matches(clean)) return todayReply()
+        return null
+    }
+
+    private fun todayReply() = "Today is " + now().format(
+        java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", java.util.Locale.ENGLISH)) + "."
+
     internal fun clockCall(text: String): ToolCall? {
         val clean = text.trim().trimEnd('?', '.', '!').trim()
-        val moment = now()
         val reply = when {
-            timeAsk.matches(clean) -> "It's " + moment.format(java.time.format.DateTimeFormatter.ofPattern("h:mm a", java.util.Locale.ENGLISH)) + "."
-            dateAsk.matches(clean) -> "Today is " + moment.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", java.util.Locale.ENGLISH)) + "."
+            timeAsk.matches(clean) -> "It's " + now().format(java.time.format.DateTimeFormatter.ofPattern("h:mm a", java.util.Locale.ENGLISH)) + "."
+            dateAsk.matches(clean) -> todayReply()
             else -> return null
         }
         return ToolCall("speak_response", JsonObject(mapOf("text" to JsonPrimitive(reply))))

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 390" width="1120" height="390" role="img" aria-labelledby="title desc">
+  <title id="title">From a saved detail to a fresh conversation</title>
+  <desc id="desc">Example chat. Remember that my bicycle is teal. In another conversation, ask what color it is and listen to the reply.</desc>
+  <defs>
+    <linearGradient id="night" x2="1" y2=".6">
+      <stop stop-color="#101326"/><stop offset=".58" stop-color="#19183a"/><stop offset="1" stop-color="#211e47"/>
+    </linearGradient>
+    <linearGradient id="violet" x2=".85" y2="1">
+      <stop stop-color="#c8b6ff"/><stop offset=".5" stop-color="#9473f4"/><stop offset="1" stop-color="#5533bf"/>
+    </linearGradient>
+    <linearGradient id="wire">
+      <stop stop-color="#a28aff"/><stop offset="1" stop-color="#65edd4"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#7651d9" stop-opacity=".38"/><stop offset="1" stop-color="#5942a6" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="paper" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="14" cy="14" r="1.25" fill="#e0d5ff" opacity=".13"/></pattern>
+    <clipPath id="edge"><rect width="1120" height="390" rx="30"/></clipPath>
+    <g id="eye">
+      <ellipse rx="59.5" ry="83.5" fill="#F9FAFF"/>
+      <ellipse cx="-18.5" cy="1.5" rx="21.5" ry="34" fill="#8B5CF6"/>
+      <ellipse cx="-25" cy="-11.5" rx="3.4" ry="5.9" fill="#EAE3FF"/>
+    </g>
+  </defs>
+  <style>
+    text{font-family:"Segoe UI",Arial,sans-serif;fill:#faf9ff}
+    .eyebrow{font-size:19px;font-weight:700;letter-spacing:3px;fill:#c9baff}
+    .headline{font-size:31px;font-weight:700;letter-spacing:-.6px}
+    .caption{font-size:23px;fill:#d1cceb}
+    .accent{fill:#7eefd4;font-weight:600}
+    .stroke{stroke-linecap:round;stroke-linejoin:round;fill:none}
+
+    .wave{transform-box:fill-box;transform-origin:center;animation:talk 1.1s ease-in-out infinite alternate}
+    .reveal{animation:reveal 9s ease-in-out infinite}
+    .listen{animation:listen 9s ease-in-out infinite}
+    @keyframes talk{0%{transform:scaleY(.32)}100%{transform:scaleY(1.1)}}
+    @keyframes reveal{0%,9%{opacity:.12;transform:translateY(6px)}20%,96%{opacity:1;transform:translateY(0)}100%{opacity:.12}}
+    @keyframes listen{0%,28%{opacity:0;transform:translateY(12px)}39%,94%{opacity:1;transform:translateY(0)}100%{opacity:0}}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  </style>
+  <g clip-path="url(#edge)">
+    <rect width="1120" height="390" fill="url(#night)"/>
+    <rect width="1120" height="390" fill="url(#paper)"/>
+
+    <ellipse cx="135" cy="204" rx="460" ry="380" fill="url(#light)"/>
+    <text x="60" y="61" class="eyebrow">SAVED MEMORY</text>
+    <g transform="translate(223 213)" fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <g stroke="#edeaff" stroke-width="7">
+        <circle cx="-93" cy="29" r="64"/><circle cx="93" cy="29" r="64"/>
+      </g>
+      <path d="M-93 29 -37 -52 0 29H-93z M-37 -52H61L0 29M53-78l40 107 M-37-52l-13-22" stroke="#65ead3" stroke-width="9"/>
+      <path d="M31-78H72Q94-77 84-56" stroke="#e0d3ff" stroke-width="9"/>
+      <path d="M-74-80h46" stroke="#baa0ff" stroke-width="13"/>
+      <circle cy="29" r="13" fill="#aa8eff" stroke="#f2edff" stroke-width="4"/>
+      <path d="M0 29 13 49H26" stroke="#f3f2ff" stroke-width="5"/>
+    </g>
+    <text x="223" y="363" text-anchor="middle" class="caption accent">Bicycle · teal</text>
+    <g transform="translate(424 0)">
+      <rect x="24" y="39" width="615" height="76" rx="27" fill="#6640c9"/>
+      <text x="54" y="87" font-size="30">Remember that my bicycle is teal.</text>
+      <g class="reveal">
+        <path d="M31 157h151 M479 157h151" stroke="#766899" stroke-width="1.5"/>
+        <text x="330" y="164" text-anchor="middle" class="eyebrow">NEW CONVERSATION</text>
+        <rect x="152" y="199" width="487" height="62" rx="23" fill="#6640c9"/>
+        <text x="178" y="239" font-size="28">What color is my bicycle?</text>
+      </g>
+      <g class="listen">
+        <rect x="24" y="281" width="522" height="78" rx="27" fill="#282b50" stroke="#7164a6" stroke-width="1.5"/>
+        <use href="#eye" transform="translate(71 320) scale(.28)"/>
+        <text x="110" y="330" font-size="29" font-weight="600">Your bicycle is teal.</text>
+        <rect class="wave" x="419" y="315" width="5" height="10" rx="2.5" fill="#8af2d8" style="animation-delay:-0s"/>
+        <rect class="wave" x="429" y="311" width="5" height="18" rx="2.5" fill="#8af2d8" style="animation-delay:-0.4s"/>
+        <rect class="wave" x="439" y="304.5" width="5" height="31" rx="2.5" fill="#8af2d8" style="animation-delay:-0.8s"/>
+        <rect class="wave" x="449" y="311" width="5" height="18" rx="2.5" fill="#8af2d8" style="animation-delay:-1.2000000000000002s"/>
+        <rect class="wave" x="459" y="300.5" width="5" height="39" rx="2.5" fill="#8af2d8" style="animation-delay:-1.6s"/>
+        <rect class="wave" x="469" y="307" width="5" height="26" rx="2.5" fill="#8af2d8" style="animation-delay:-2s"/>
+        <rect class="wave" x="479" y="312.5" width="5" height="15" rx="2.5" fill="#8af2d8" style="animation-delay:-2.4000000000000004s"/>
+        <rect class="wave" x="489" y="305" width="5" height="30" rx="2.5" fill="#8af2d8" style="animation-delay:-2.8000000000000003s"/>
+        <rect class="wave" x="499" y="313" width="5" height="14" rx="2.5" fill="#8af2d8" style="animation-delay:-3.2s"/>
+        <rect class="wave" x="509" y="316" width="5" height="8" rx="2.5" fill="#8af2d8" style="animation-delay:-3.6s"/>
+      </g>
+    </g>
+  </g>
+</svg>

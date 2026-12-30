@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Purple eye O adapted to a single alpha channel. A solid foreground would erase the pupil. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M33.175,54 a20.825,29.225 0,1 0,41.65 0 a20.825,29.225 0,1 0,-41.65 0z M40,54.525 a7.525,11.9 0,1 0,15.05 0 a7.525,11.9 0,1 0,-15.05 0z M44.06,49.975 a1.19,2.065 0,1 0,2.38 0 a1.19,2.065 0,1 0,-2.38 0z" />
+</vector>

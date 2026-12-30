@@ -55,7 +55,7 @@ class ModelInstaller(
 
     sealed class InstallResult {
         data class Staged(val bundle: ModelBundleStore.Staged) : InstallResult()
-        data class Failure(val reason: String, val retryable: Boolean = false) : InstallResult()
+        data class Failure(val reason: String, val retryable: Boolean = false, val interrupted: Boolean = false) : InstallResult()
     }
 
     fun interface ProgressListener {
@@ -79,7 +79,7 @@ class ModelInstaller(
         diskWriter.withLock {
         val guard = admission ?: return@withContext InstallResult.Failure("Device Check / local risk policy required")
         guard()?.let { return@withContext InstallResult.Failure(it) }
-        if (shouldCancel()) return@withContext InstallResult.Failure("Cancelled; old bundle retained")
+        if (shouldCancel()) return@withContext InstallResult.Failure("Cancelled; old bundle retained", interrupted = true)
         val store = ModelBundleStore(File(modelBasePath))
         try {
             require(descriptor.files.isNotEmpty())
@@ -96,7 +96,7 @@ class ModelInstaller(
                 val cancel = { shouldCancel() || guard() != null }
                 descriptor.files.forEachIndexed { index, file ->
                     guard()?.let { return@locked InstallResult.Failure(it) }
-                    if (cancel()) return@locked InstallResult.Failure("Download paused/cancelled; isolated partial data retained")
+                    if (cancel()) return@locked InstallResult.Failure("Download paused/cancelled; isolated partial data retained", interrupted = shouldCancel())
                     lastFailureReason = null
                     lastFailureRetryable = false
                     val ok = if (!file.asset.isNullOrBlank()) {
@@ -105,9 +105,9 @@ class ModelInstaller(
                         if (file.url.isBlank()) return@locked InstallResult.Failure("No download URL for ${file.name}")
                         downloadFile(file, folder, descriptor.id, index, descriptor.files.size, listener, cancel)
                     }
-                    if (!ok) return@locked InstallResult.Failure(lastFailureReason ?: "Failed to stage ${file.name}", lastFailureRetryable)
+                    if (!ok) return@locked InstallResult.Failure(lastFailureReason ?: "Failed to stage ${file.name}", lastFailureRetryable, interrupted = shouldCancel())
                 }
-                if (cancel()) return@locked InstallResult.Failure("Download paused/cancelled; old model preserved")
+                if (cancel()) return@locked InstallResult.Failure("Download paused/cancelled; old model preserved", interrupted = shouldCancel())
                 InstallResult.Staged(store.seal(descriptor.id, identity, manifest, writer))
             }
             // Staged is not present/loaded/Ready. Do not corrupt active model's metadata on failure.
@@ -442,6 +442,8 @@ class ModelInstaller(
                 if (code == 408 || code == 429 || code in 500..599) {
                     lastFailureRetryable = true
                     lastFailureReason = "Temporary HTTP $code while downloading ${file.name}; partial data preserved"
+                } else {
+                    lastFailureReason = "HTTP $code while downloading ${file.name}"
                 }
                 Logger.w("ModelInstaller: HTTP $code for ${file.name}")
                 return false

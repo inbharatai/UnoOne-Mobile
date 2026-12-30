@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- This conservative release is NOT a claim of Google Play approval. Disability UI remains.
          No isAccessibilityTool exemption is claimed for this general-purpose assistant. -->
-    <application android:label="UnoOne (restricted; not Play approved)"
+    <application android:label="@string/app_name"
         tools:replace="android:label">
         <!-- Repeat the exact main-manifest declarations so release-only lint sees the types;
              manifest merger keeps the same components, permissions and specialUse metadata. -->

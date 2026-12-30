@@ -25,8 +25,7 @@ internal object PlannerToolRouter {
 
         // Secrets, payments and prohibited automation get clarification/refusal only. This also
         // prevents a screen-control schema from being exposed to an "enter my OTP" request.
-        if (containsAny(text, "password", "passcode", "otp", "pin code", "card number", "cvv",
-                "upi", "payment", "pay ", "transfer ", "captcha", "legal terms")) {
+        if (isSensitive(text)) {
             return selected.toList()
         }
 
@@ -176,12 +175,26 @@ internal object PlannerToolRouter {
     fun speechOnly(command: String): Boolean =
         schemasFor(command).map { it.name } == listOf("speak_response")
 
-    fun safeFallbackText(command: String): String =
-        if (DEVANAGARI.containsMatchIn(command)) {
-            "कृपया आवश्यक जानकारी दें या अपना अनुरोध स्पष्ट करें।"
-        } else {
-            "Please provide the missing information or rephrase your request."
+    private fun isSensitive(text: String): Boolean =
+        containsAny(text, "password", "passcode", "otp", "pin code", "card number", "cvv",
+            "upi", "payment", "pay ", "transfer ", "captcha", "legal terms")
+
+    // A speech-only turn cannot propose a draft. Ask for the missing field without
+    // echoing the body or inventing an address, and leave sensitive requests alone.
+    fun safeFallbackText(command: String): String {
+        val text = command.lowercase()
+        val hindi = DEVANAGARI.containsMatchIn(command)
+        if (!isSensitive(text) && !EMAIL_ADDRESS.containsMatchIn(text) &&
+            MAIL_WORD.containsMatchIn(text) && DRAFT_WORD.containsMatchIn(text)) {
+            return if (hindi) "प्राप्तकर्ता का ईमेल पता क्या है?"
+            else "What is the recipient’s email address for this draft?"
         }
+        return if (hindi) "कृपया आवश्यक जानकारी दें या अपना अनुरोध स्पष्ट करें।"
+        else "Please provide the missing information or rephrase your request."
+    }
+
+    private val MAIL_WORD = Regex("""\b(?:e-?mail|mail|gmail)\b|ईमेल|मेल""")
+    private val DRAFT_WORD = Regex("""\b(?:draft|compose|write|send)\b|लिख|भेज|ड्राफ्ट""")
 
     private val EMAIL_ADDRESS = Regex("[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}", RegexOption.IGNORE_CASE)
     private val PHONE_NUMBER = Regex("(?<!\\w)\\+?[0-9][0-9 ()-]{5,}[0-9](?!\\w)")

@@ -255,9 +255,19 @@ fun AgentScreen(
 
     var cameraReadOpen by rememberSaveable { mutableStateOf(false) }
     var cameraStopped by rememberSaveable { mutableStateOf(false) }
+    // Engine readiness and microphone permission are independent. Recheck on
+    // return from Android settings, including one-time permission revocation.
+    fun canRecord() = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+        PackageManager.PERMISSION_GRANTED
+    var micGranted by remember(context) { mutableStateOf(canRecord()) }
+    var micDenied by rememberSaveable { mutableStateOf(false) }
     val personalLifecycle = LocalLifecycleOwner.current
-    DisposableEffect(personalLifecycle) {
+    DisposableEffect(personalLifecycle, context) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                micGranted = canRecord()
+                if (micGranted) micDenied = false
+            }
             if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) { viewModel.clearPersonalResponse(); textInput = "" }
         }
         personalLifecycle.lifecycle.addObserver(observer)
@@ -284,6 +294,8 @@ fun AgentScreen(
     val micPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { isGranted ->
+        micGranted = isGranted
+        micDenied = !isGranted
         if (isGranted && viewModel.isAgentEnabled.value && !isProcessing && !isListening && !isHandsFree) {
             if (handsFreeRequested) viewModel.toggleHandsFreeSession(context)
             else viewModel.startListening(context)
@@ -449,14 +461,13 @@ fun AgentScreen(
             val turns = conversationThreads.settledTurns
             var historyOpen by rememberSaveable { mutableStateOf(true) }
             var advanced by rememberSaveable { mutableStateOf(false) }
-            var setupOpen by rememberSaveable { mutableStateOf(false) }
             // The initial NO_MODEL value is a placeholder. A runtime snapshot reports
             // whether the model is loaded, not whether its files are installed.
             val status = when {
                 !isAgentEnabled -> "UnoOne off"
                 !checkedModel -> "Checking model…"
                 else -> when (offlineMode) {
-                    OfflineMode.OFFLINE -> "Offline model + voice ready"
+                    OfflineMode.OFFLINE -> VoiceInputStatus.loadedLabel(micGranted)
                     OfflineMode.MODEL_LOADED -> "Model loaded"
                     OfflineMode.MODEL_LOADING -> "Model loading…"
                     OfflineMode.LIMITED -> "Limited · model off"
@@ -481,8 +492,8 @@ fun AgentScreen(
                     isHandsFree -> viewModel.stopHandsFreeSession()
                     isProcessing -> viewModel.cancelCommand()
                     isListening -> viewModel.stopListening()
-                    ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) !=
-                        PackageManager.PERMISSION_GRANTED -> {
+                    !canRecord() -> {
+                        micGranted = false
                         handsFreeRequested = handsFree
                         micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                     }
@@ -642,6 +653,17 @@ fun AgentScreen(
                         compact = shortScreen || turns.isNotEmpty() || isProcessing || loadedDocument != null,
                         onClick = { listen(true) }
                     )
+                    if (isAgentEnabled && !micGranted && !isProcessing && !isListening && !isHandsFree) {
+                        Text(VoiceInputStatus.explanation(micDenied), style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                        if (micDenied) {
+                            TextButton(onClick = {
+                                runCatching {
+                                    context.startActivity(com.unoone.agent.PermissionManager.getAppSettingsIntent(context))
+                                }.onFailure { onNavigateToSettings() }
+                            }) { Text("Review microphone permission") }
+                        }
+                    }
                     if (hearingNotice.isNotBlank() && !isListening) {
                         Text(hearingNotice, color = MaterialTheme.colorScheme.error,
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
@@ -651,6 +673,69 @@ fun AgentScreen(
                     // 2026-12-12 owner UX directive (one tap, lay user): when the offline voice engine is
                     // not ready, say so HERE and hand exactly one action. Never hidden, never silent.
                     val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
+                    val batteryExempt by androidx.compose.runtime.produceState<Boolean?>(initialValue = null) {
+                        while (true) {
+                            value = try {
+                                val pm = appContext.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
+                                pm.isIgnoringBatteryOptimizations(appContext.packageName)
+                            } catch (_: Throwable) { null }
+                            kotlinx.coroutines.delay(6_000)
+                        }
+                    }
+                    val selected = modelStatusViewModel?.brainStatus?.collectAsState()?.value
+                    val transfer = modelStatusViewModel?.busy?.collectAsState()?.value == true
+                    val transferId = modelStatusViewModel?.progress?.collectAsState()?.value?.modelId
+                    val staged = modelStatusViewModel?.rows?.collectAsState()?.value?.any { it.id == expressModelId && it.staged } == true
+                    val loading = modelStatusViewModel?.brainBusy?.collectAsState()?.value == true
+                    val modelMissing = offlineMode == OfflineMode.NO_MODEL || offlineMode == OfflineMode.LIMITED
+                    if (expressState != null) {
+                        com.unoone.agent.ui.chat.ExpressSetupCard(
+                            express = expressState,
+                            modelId = expressModelId,
+                            onExpress = { id -> modelStatusViewModel?.startExpressSetup(id) },
+                            onConfirmMetered = { modelStatusViewModel?.confirmExpressMetered() },
+                            onDismiss = { modelStatusViewModel?.dismissExpressSetup() },
+                        )
+                    } else if (modelStatusViewModel != null && checkedModel && isAgentEnabled &&
+                        !isProcessing && modelMissing && !isListening && !isHandsFree) {
+                        Card(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("SmartDeploy", style = MaterialTheme.typography.titleMedium)
+                                when {
+                                    transfer -> {
+                                        if (transferId == expressModelId) {
+                                            Text("Gemma 4 E2B is downloading. Finish setup to verify and start it automatically when the transfer completes.")
+                                            Button(onClick = modelStatusViewModel::finishRunningSetup) { Text("Finish setup automatically") }
+                                        } else Text("A download is in progress.")
+                                        TextButton(onClick = onNavigateToModels) { Text("View progress") }
+                                    }
+                                    loading -> Text("Starting your local model…")
+                                    staged -> {
+                                        Text("Gemma 4 E2B is on this phone. Finish setup without downloading it again.")
+                                        Button(onClick = { modelStatusViewModel.startExpressSetup(expressModelId) }) { Text("Finish setup") }
+                                    }
+                                    selected?.installed == true -> {
+                                        Text("Your model is on this phone. Check memory and load it without another download.")
+                                        Button(onClick = onNavigateToModels) { Text("Open Model status") }
+                                    }
+                                    else -> {
+                                        Text("Gemma 4 E2B · 2.59 GB from Hugging Face. Check this phone, download, verify and start the model. Use Wi-Fi.")
+                                        Button(onClick = { modelStatusViewModel.startExpressSetup(expressModelId) },
+                                            modifier = Modifier.fillMaxWidth()) { Text("Automatic model setup") }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (isAgentEnabled && batteryExempt == false && modelMissing) {
+                        Text("For automatic loading after reopening, choose All apps → UnoOne Mobile → Don’t optimize in Battery optimization. This can increase battery use.",
+                            style = MaterialTheme.typography.bodySmall)
+                        TextButton(onClick = {
+                            runCatching {
+                                panelContext.startActivity(com.unoone.agent.PermissionManager.getBatteryOptimizationIntent(appContext))
+                            }.onFailure { onNavigateToSettings() }
+                        }) { Text("Review battery use") }
+                    }
                     // sttSetupState checks live readiness first. Keep all directory and hash work off Main.
                     val sttSetupState by androidx.compose.runtime.produceState<String?>(null, appContext) {
                         while (true) {
@@ -975,26 +1060,15 @@ fun AgentScreen(
                         .collectAsState(initial = null)
                     val sdPhase by com.unoone.agent.smartdeploy.SmartDeployMobile.phase
                         .collectAsState(initial = com.unoone.agent.smartdeploy.SmartDeployMobile.Phase.IDLE)
-                    // The ALWAYS-VISIBLE receipt (owner: no half measures): the phase renders
-                    // even before/without a status string, so a silent no-op can never hide.
-                    Text(
-                        text = sdStatus ?: ("Assistant setup: " + when (sdPhase) {
-                            com.unoone.agent.smartdeploy.SmartDeployMobile.Phase.IDLE -> "pending"
-                            com.unoone.agent.smartdeploy.SmartDeployMobile.Phase.INSTALLING -> "installing voice…"
-                            com.unoone.agent.smartdeploy.SmartDeployMobile.Phase.DONE -> "voice pack verified"
-                            com.unoone.agent.smartdeploy.SmartDeployMobile.Phase.DEFERRED -> "waiting for an unmetered connection"
-                            com.unoone.agent.smartdeploy.SmartDeployMobile.Phase.REVIEW -> "review Offline Languages"
-                            com.unoone.agent.smartdeploy.SmartDeployMobile.Phase.FAILED -> "will retry next open"
-                        }),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 4.dp)
-                    )
-                    if (isAgentEnabled && sdPhase in setOf(
-                            com.unoone.agent.smartdeploy.SmartDeployMobile.Phase.FAILED,
-                            com.unoone.agent.smartdeploy.SmartDeployMobile.Phase.DEFERRED,
-                            com.unoone.agent.smartdeploy.SmartDeployMobile.Phase.REVIEW)) {
-                        OutlinedButton(onClick = onNavigateToLanguagePacks) { Text("Open Offline Languages") }
+                    if (sttSetupState == "READY" && micGranted) {
+                        Text("Offline speech recognition is ready.", style = MaterialTheme.typography.bodySmall)
+                    } else if (sdPhase == com.unoone.agent.smartdeploy.SmartDeployMobile.Phase.INSTALLING ||
+                        sdPhase == com.unoone.agent.smartdeploy.SmartDeployMobile.Phase.DEFERRED) {
+                        sdStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                    } else if (sttSetupState == "LOADING" && sdPhase in setOf(
+                        com.unoone.agent.smartdeploy.SmartDeployMobile.Phase.FAILED,
+                        com.unoone.agent.smartdeploy.SmartDeployMobile.Phase.REVIEW)) {
+                        OutlinedButton(onClick = onNavigateToLanguagePacks) { Text("Review offline voice") }
                     }
                     // 2026-12-12 owner: use the phone's own accessibility settings. UnoOne honors the
                     // system font scale (all text is sp), the system language (news edition, voice),
@@ -1012,41 +1086,6 @@ fun AgentScreen(
                         )
                     }
 
-                    if (expressState != null) {
-                        com.unoone.agent.ui.chat.ExpressSetupCard(
-                            express = expressState,
-                            modelId = expressModelId,
-                            onExpress = { id -> modelStatusViewModel?.startExpressSetup(id) },
-                            onConfirmMetered = { modelStatusViewModel?.confirmExpressMetered() },
-                            onDismiss = { modelStatusViewModel?.dismissExpressSetup() },
-                        )
-                    } else if (modelStatusViewModel != null && checkedModel && isAgentEnabled && !isProcessing &&
-                        (offlineMode == OfflineMode.NO_MODEL || offlineMode == OfflineMode.LIMITED)) {
-                        OutlinedButton(onClick = { modelStatusViewModel.startExpressSetup(expressModelId) },
-                            modifier = Modifier.fillMaxWidth()) { Text("Automatic model setup · may download several GB") }
-                    }
-                    val batteryExempt by androidx.compose.runtime.produceState<Boolean?>(initialValue = null) {
-                        while (true) {
-                            value = try {
-                                val pm = appContext.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
-                                pm.isIgnoringBatteryOptimizations(appContext.packageName)
-                            } catch (_: Throwable) { null }
-                            kotlinx.coroutines.delay(6_000)
-                        }
-                    }
-                    if (batteryExempt == false) {
-                        HomeDisclosure(if (offlineMode != OfflineMode.MODEL_LOADED && offlineMode != OfflineMode.OFFLINE) "Phone setup · model needs battery access" else "Phone setup", setupOpen) { setupOpen = !setupOpen }
-                        if (setupOpen) {
-                                Text("Automatic model loading waits for battery access. In Battery optimization, choose All apps, UnoOne, then Don’t optimize.", style = MaterialTheme.typography.bodyMedium)
-                                OutlinedButton(onClick = {
-                                    runCatching {
-                                        panelContext.startActivity(
-                                            com.unoone.agent.PermissionManager.getBatteryOptimizationIntent(appContext).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                                        )
-                                    }.onFailure { onNavigateToSettings() }
-                                }) { Text("Review battery use") }
-                        }
-                    }
                     if (!isProcessing && timeline.isNotEmpty()) {
                         AgentWorkPanel(timeline, isProcessing, skillCount, onNavigateToSkills)
                     }

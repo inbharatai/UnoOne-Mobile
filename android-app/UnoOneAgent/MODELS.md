@@ -1,15 +1,16 @@
 <!-- UnoOne Mobile public edition. Modified for source publication. See root NOTICE.md. -->
 # Models
 
-**Public source edition.** The two bundled files referenced by the internal beta are absent. Without the recall table the app falls back to basic recall. Voice packs requiring the eSpeak archive cannot complete installation. Do not bypass file verification. See [the component guide](../../NOTICE.md).
+**Public source edition.** The public app uses basic recall. English voice setup fetches the [pronunciation dictionary](https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models) as a separate 9 MB download. It checks the digest, enforces an unpacked size limit and verifies the files before activation. See [the component guide](../../NOTICE.md).
 
 ## Phone checklist
 
 The signed APKs use arm64-v8a and require Android 9 or newer. Gemma 4 E2B has an 8 GB RAM minimum and a 12 GB recommendation. Free space for the APK, staging, voice packs and verification is additional to the model size. Check **Model status** for live device checks.
 
 1. Connect to unmetered Wi-Fi. On Home, choose **Automatic model setup** when offered. A separate prompt asks before a metered transfer.
-2. Check **Model status** for installation and activation. If a transfer is interrupted, review the retained download before retrying. A staged file may need a new approval.
-3. Open **Settings → Appearance & voice → Manage offline languages** to review verification. Reopen the app on an unmetered connection after automatic voice setup pauses. Keep existing app data intact.
+2. Leave UnoOne open while it checks the file and starts the model. Open **Model status** to inspect a pause. Choose **Finish setup** if a completed download still needs verification. After an interruption, setup can reuse partial data when the server supports resuming.
+3. On phones that restrict background work, use **Review battery use** to allow automatic startup. This can increase power use. If Android restricts the app, you can open **Model status** and load the installed model manually.
+4. Open **Settings → Appearance & voice → Manage offline languages** to review verification. Reopen the app on an unmetered connection after automatic voice setup pauses. Keep existing app data intact.
 
 ## Brain
 

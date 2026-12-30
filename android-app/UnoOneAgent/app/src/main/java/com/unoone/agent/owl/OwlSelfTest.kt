@@ -56,7 +56,7 @@ object OwlSelfTest {
         }
         val elapsed = SystemClock.elapsedRealtime() - start
         val passed = probes.count { it.passed }
-        return BrainSelfTestResult(spec.manifestId, spec.displayName, true, true, backend, "", null,
+        return BrainSelfTestResult(spec.manifestId, spec.displayName, true, true, backend, "",
             passed == probes.size, probes, elapsed,
             "Owl runtime self-test: $passed passed, ${probes.size - passed} failed in $elapsed ms. Synthetic PNG only; not device-workflow qualification or factual-accuracy evidence.")
     }

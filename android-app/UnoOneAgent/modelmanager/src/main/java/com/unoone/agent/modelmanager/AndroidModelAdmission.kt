@@ -198,13 +198,41 @@ class AndroidModelAdmission(private val context: Context, private val modelRoot:
     private val conditionObserver by lazy { DeviceConditionObserver(context) }
     fun condition(): DeviceCondition = runCatching { conditionObserver.observe() }.getOrElse { DeviceCondition() }
 
+    /**
+     * One guard per transfer. Keep the exact profile, refresh storage and hardware at most
+     * once a second, and read consent, app state and network policy for every buffer.
+     * Loading and activation use independent fresh checks. No receipt scans in this loop.
+     */
+    internal fun downloadGuard(d: ModelDescriptor): () -> String? {
+        val p = profile(d)
+        val network = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        var snapshot: ManualAdmission.Probe? = null
+        var stored: Long? = null
+        return {
+            runCatching {
+                val time = System.currentTimeMillis()
+                val measured = snapshot?.takeIf { time >= it.capturedAtMs && time - it.capturedAtMs < 1000 }
+                    ?: probe().also {
+                        stored = storeBytes(p)
+                        snapshot = it
+                    }
+                @Suppress("MissingPermission") val connected = network?.activeNetwork != null
+                @Suppress("MissingPermission") val metered = network?.isActiveNetworkMetered
+                val decision = ManualAdmission.assess(p, measured, policy(p), System.currentTimeMillis(),
+                    AgentRuntimeGate.isEnabled(), connected, metered, stored, purpose = ManualAdmission.Purpose.DOWNLOAD)
+                if (decision.allowed) null else decision.reason
+            }.getOrElse { "Device Check unavailable; paused" }
+        }
+    }
+
     fun check(d: ModelDescriptor, loading: Boolean = false): Check {
         val p = profile(d)
         // Never change capturedAt to make old observations look fresh. Short reuse avoids APK scans
         // per network buffer; current local consent is still read on every call.
-        val now = System.currentTimeMillis()
-        val probe = recentProbe?.takeIf { !loading && now >= it.capturedAtMs && now - it.capturedAtMs < 1000 }
+        val started = System.currentTimeMillis()
+        val probe = recentProbe?.takeIf { !loading && started >= it.capturedAtMs && started - it.capturedAtMs < 1000 }
             ?: probe().also { recentProbe = it }
+        val now = System.currentTimeMillis()
         val network = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         // The declaring app manifest holds ACCESS_NETWORK_STATE; both calls are additionally
         // runCatching-guarded (a revoked permission degrades to connected=false, never crashes).
@@ -231,8 +259,8 @@ class AndroidModelAdmission(private val context: Context, private val modelRoot:
         /** Pass true only AFTER a PASSED native load + smoke on this exact candidate. */
         justMeasuredNativePass: Boolean = false): LoadAdmission.Decision {
         val p = profile(d)
-        val now = System.currentTimeMillis()
         val probe = probe().also { recentProbe = it }
+        val now = System.currentTimeMillis()
         val network = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         // Declaring manifest holds ACCESS_NETWORK_STATE; runCatching degrades safely.
         @Suppress("MissingPermission") val connected = runCatching { network?.activeNetwork != null }.getOrDefault(false)

@@ -86,7 +86,7 @@ class ModelDownloadWorker(
                     // the retained .part + HTTP-Range path make every retry cheap and exact.
                     // A deliberate cancel is NOT retried: cancelInstall revokes the risk policy
                     // first, so this fresh Device Check denies and the failure stays terminal.
-                    !result.retryable && AgentRuntimeGate.isEnabled() && runAttemptCount < MAX_STOP_RESUMES &&
+                    result.interrupted && AgentRuntimeGate.isEnabled() && runAttemptCount < MAX_STOP_RESUMES &&
                     runCatching { modelManager.deviceCheck(modelId).decisionDownload }
                         .getOrNull()?.allowed == true
                 ) {
@@ -111,7 +111,7 @@ class ModelDownloadWorker(
     private fun foregroundInfo(modelId: String, percent: Int, indeterminate: Boolean): ForegroundInfo {
         val manager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_unoone_mask)
             .setContentTitle("Downloading UnoOne model")
             .setContentText(modelId)
             .setOnlyAlertOnce(true)

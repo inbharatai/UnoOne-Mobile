@@ -14,6 +14,12 @@ The **O with the purple eye** is the app symbol. The pupil sits slightly to the 
 
 [![UnoOne Mobile Community License 1.0](license.svg)](../LICENSE)
 
+## Animated setup guides
+
+[Model setup](smartdeploy.svg) · [Memory and voice](conversation.svg) · [Local alerts and self-updates](reminder-route.svg)
+
+The three self-contained SVGs use CSS animation with a static reduced-motion view. They illustrate the setup steps using fictional examples. No recording of a personal chat is embedded.
+
 ## Link preview
 
 ![UnoOne Mobile preview card](social.svg)

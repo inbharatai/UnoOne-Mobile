@@ -8,7 +8,7 @@ import com.unoone.agent.core.task.TaskScope
 /** Distribution is independent of consent, safety posture and master enable. No runtime unlock. */
 object DistributionPolicy {
     const val RESTRICTED_REASON = "Restricted release: cross-app Accessibility automation and Owl planning are unavailable. This build is not Google Play approved."
-    const val DEVELOPMENT_LABEL = "Development only — Accessibility automation is not Google Play approved"
+    const val DEVELOPMENT_LABEL = "Optional Accessibility controls · Android permission required · no Google Play approval"
     const val APP_FUNCTIONS_STATUS = "AppFunctions: experimental, permission-gated, not integrated; no cross-app access claimed"
     val label: String get() = if (DistributionBuild.DEVELOPMENT) DEVELOPMENT_LABEL else RESTRICTED_REASON
     fun allowsDeviceAutomation(): Boolean = DistributionBuild.DEVELOPMENT

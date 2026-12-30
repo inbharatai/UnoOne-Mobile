@@ -56,6 +56,7 @@ fun UnoOneNavHost(
             navController.navigate(pendingRoute)
         }
     }
+    com.unoone.agent.ui.screens.ModelConsentDialog(modelStatusViewModel)
     NavHost(
         navController = navController,
         // Stage 5 (owner direction 2026-10-26): the OLD advanced documents-and-work panel is the

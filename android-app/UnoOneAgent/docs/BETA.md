@@ -1,22 +1,21 @@
-# UnoOne S1 · Private beta notes
+# UnoOne Mobile · Signed beta device checklist
 
-**0.12.0-beta · Build 13 · 29 December 2026**
+**0.13.0-beta.1 · Build 17 · Android 9+ · ARM64**
 
-These candidates are for controlled evaluation. Keep them local until the maintainer has cleared distribution and the exact signed build has passed the appropriate device checks. Both variants use `com.unoone.agent`. The Accessibility variant adds `-accessibility` to the version name.
+Use the same signed APK for everyone. Its package is `com.unoone.agent.beta`. A second installation or a private unlock code is unnecessary. Each person chooses which Android permissions and accounts to connect. The [setup guide](../../../README.md#1-check-your-phone) and [test record](../../../TESTING.md) cover the current package.
 
-## What changed
+## First ten minutes
 
-- Typing during listening works again. A request stays with its conversation. The newest follow-up waits visibly when the assistant is busy. Stop clears that queue.
-- A full task journal can make room for new requests while retaining uncertain actions and pending decisions. Natural reminder requests from Home reach scheduling or review.
-- Hands-free mode checks for the wake keyword. Speech readiness runs in the background. The voice reads short segments in order and prepares one ahead. The interface returns to ready after playback.
-- The private build can copy eligible timed reminder titles to a verified WhatsApp self-chat. Daily summaries and individual copies have separate consent. The phone alert is independent.
-- If another app takes the foreground or Android disconnects the service, UnoOne explains the interruption. Check the destination before retrying an action.
-- Smart Deploy checks verified pack state before showing readiness. Metered and offline restrictions pause automatic voice transfers. Reopen on unmetered Wi-Fi to recheck.
-- The default restricted build supports manual drafts and the calendar editor without granting screen automation. Approved automation remains available only in the separate private variant.
-- Mail setup uses a read-only inbox check. The IMAP parser now handles Android’s regular expression rules. A grouped Gmail app password is accepted directly in the account form.
-- The 20:00 digest on a prior development build stopped when Android disconnected Accessibility. The worker now waits for transient disconnections and screen locks before opening a draft. A prolonged interruption can still skip delivery.
+1. Check the download against the release checksum. Open **UnoOne Mobile** with the purple eye O. Record the Android version, available storage and RAM.
+2. On unmetered Wi-Fi choose **Automatic model setup**. Watch the 2.59 GB Gemma 4 E2B transfer in **Model status**. Confirm that a local response works. If the model is installed but idle, load it there and review the phone’s battery settings.
+3. Save a harmless fact, start a new chat and ask for it again. Set a two-minute reminder and check for the notification after leaving the app.
+4. For offline speech, install the voice pack and listen to a long reply. Try **Stop**. For mail, open **Mail accounts** and use **Connect and test** only with a test account you control. Keep credentials out of reports.
+5. Leave **Auto-send my updates to myself** off and confirm local alerts work. To test WhatsApp, review Android Accessibility first. It can read visible screens and operate other apps. Use your own number with country code. The switch can save your choice while disconnected. Delivery requires a connection and an unlocked screen.
+6. After opting in, **Test my WhatsApp setup** shows the last four digits and asks for confirmation. Confirm only for your own number. Check **Message yourself** for the single test. If the result is uncertain, inspect the chat before doing anything else. Separately opt into due titles if desired. Turning off daily updates must revoke both choices.
 
-## Scope of the evidence
+## Earlier development evidence
+
+The observations below come from earlier development builds. The current signed beta requires separate verification.
 
 Earlier in-place development builds on one Android 16 phone exercised typed chat, follow-up replacement, a persistent fact, local reminders, calendar read, note creation, a long story, hands-free date response and one authorized WhatsApp Business self-chat receipt. The observed idle window was ten minutes. The owner confirmed hearing the correct date.
 
@@ -37,8 +36,8 @@ Use a separate compatible test phone with informed consent and disposable data. 
 - [ ] Try two threads, a saved fact after restart, a story with two queued questions, Stop during generation and Stop during multi-part playback. Check the microphone, wake cue, background noise and speech order.
 - [ ] Try a timed alert, snooze, completion and a repeating reminder. Check after reboot, time-zone change, lock, battery saver and notification denial. Record late or missing alerts.
 - [ ] Compare the agenda with a test calendar. Check a denied calendar, an empty day, an approved write to a disposable calendar and cancellation. Exercise file import and form filling with test documents.
-- [ ] Confirm restricted builds have no self-send service. On the private build check revocation, wrong-chat refusal, interrupted foreground and a disconnected service. A live send needs explicit permission and a dedicated self-chat. Check both daily slots and a separate due title. Avoid repeating uncertain sends.
-- [ ] Test external account connectors, permission changes and any write or destructive workflows only on authorized test accounts with disposable content. Record untested features explicitly. For Gmail, check read-only connection, an empty inbox, a normal mail query, refusal and removal on the test account. Use the included OPEN-FIRST.html after extracting a kit to check both the correct file and a damaged copy.
+- [ ] Confirm restricted builds have no self-send service. On the signed public beta check revocation, wrong-chat refusal, interrupted foreground and a disconnected service. A live send needs explicit permission and a dedicated self-chat. Check both daily slots and a separate due title. Avoid repeating uncertain sends.
+- [ ] Test external account connectors, permission changes and any write or destructive workflows only on authorized test accounts with disposable content. Record untested features explicitly. For Gmail, check read-only connection, an empty inbox, a normal mail query, refusal and removal on the test account. Check that a damaged APK copy fails checksum comparison. Do not install it.
 
 ## Known limits and reporting
 

@@ -6,13 +6,10 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
-// Private development distribution only; never changes assembleRelease. Do not persist
-// the opt-in in gradle.properties. Build with:
-// ./gradlew -Punoone.accessibilityRelease=true :app:assembleAccessibilityRelease
-// Test with the same property and :app:testAccessibilityReleaseUnitTest
-// :app:testReleaseUnitTest :app:testDebugUnitTest. Sign privately; enable only through
-// Android Accessibility settings after disclosure/consent. Not Play approved.
-val includeAccessibilityRelease = providers.gradleProperty("unoone.accessibilityRelease").orNull == "true"
+// GitHub uses the signed accessibilityRelease variant. The normal release target
+// remains a separate restricted build. Neither variant grants Android permissions.
+val publicBeta = providers.gradleProperty("unoone.publicBeta").orNull == "true"
+val includeAccessibilityRelease = publicBeta || providers.gradleProperty("unoone.accessibilityRelease").orNull == "true"
 
 android {
     namespace = "com.unoone.agent"
@@ -24,7 +21,11 @@ android {
         minSdk = 28
         targetSdk = 35
         versionCode = 13
-        versionName = "0.12.0-beta"
+        versionName = if (publicBeta) "0.13.0-beta.1" else "0.12.0-beta"
+        if (publicBeta) {
+            applicationIdSuffix = ".beta"
+            versionCode = 17
+        }
         // All three integrated brain adapters and the native vault require arm64.
         // Do not package third-party x86/32-bit libraries as misleading partial support.
         // ChromeOS/x86 is intentionally unsupported: the vault and brain JNI have no x86 build.
@@ -40,6 +41,7 @@ android {
     // Release signing comes from ~/.unoone/signing.properties (never committed). Debug builds
     // keep the Android debug key, so a build without the properties file still works.
     val signingFile = file(System.getProperty("user.home") + "/.unoone/signing.properties")
+    require(!publicBeta || signingFile.isFile) { "Public beta requires a local release signing configuration." }
     val signingProps: Map<String, String> = if (signingFile.exists()) {
         signingFile.readLines()
             .filter { it.contains('=') && !it.trim().startsWith("#") }
@@ -58,7 +60,7 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
             isDebuggable = false
             isMinifyEnabled = true
             isShrinkResources = true
@@ -72,7 +74,7 @@ android {
                 initWith(getByName("release"))
                 matchingFallbacks += listOf("release")
                 isDebuggable = false
-                versionNameSuffix = "-accessibility"
+                if (!publicBeta) versionNameSuffix = "-accessibility"
             }
         }
     }

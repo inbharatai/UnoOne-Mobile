@@ -25,13 +25,13 @@ dependencies. It is an inventory for review. Large chat and speech models downlo
   declares MIT while the GGUF metadata declares Apache-2.0; this discrepancy is unresolved and no
   commercial-clearance claim is made. See
   `localbrain/src/main/cpp/licenses/GUI-Owl-NOTICE.txt`.
-- **Speech packs** (sherpa-onnx models): Apache-2.0, downloaded by the user.
+- **Speech packs** are separate downloads. The license of the inference library does not determine the terms of the models, recordings or dictionaries. English uses [Coqui LJSpeech](https://huggingface.co/csukuangfj/vits-coqui-en-ljspeech) and [eSpeak NG data](https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models). Review the [upstream project](https://github.com/espeak-ng/espeak-ng) before redistribution.
 
 Model licences remain the property of their authors. UnoOne verifies every downloaded artifact by
 SHA-256 before it can be activated.
 
 ## Public build
 
-The original Rust vault and its original JNI adapter, pocket recall table and eSpeak pronunciation archive are excluded. The public adapter uses RustCrypto Argon2, jni-rs and zeroize. The dependencies are resolved from the public Cargo lockfile. Review their license metadata before redistributing any binary. Retain applicable notices under `localbrain/src/main/cpp/licenses/`.
+The original Rust vault and its original JNI adapter, pocket recall table and bundled pronunciation archive are excluded from the APK. The English pack now retrieves its dictionary from the upstream release. The public adapter uses RustCrypto Argon2, jni-rs and zeroize. The dependencies are resolved from the public Cargo lockfile. Review their license metadata before redistributing any binary. Retain applicable notices under `localbrain/src/main/cpp/licenses/`.
 
 The Gradle wrapper is distributed under [Apache 2.0](LICENSE). The public checkout pins the Gradle 8.11.1 distribution and verifies the wrapper against [Gradle’s checksums](https://gradle.org/release-checksums/).

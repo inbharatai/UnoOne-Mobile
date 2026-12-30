@@ -59,6 +59,13 @@ class NativeDeviceCommandsTest {
         assertEquals(NativeDeviceGoal.SetField("com.whatsapp", "com.whatsapp:id/search_src_text", "hello"), goal)
         assertEquals(NativeDeviceGoal.Current("click", "Search"), NativeDeviceCommands.parse("device: click Search") { "com.whatsapp" })
     }
+    @Test fun betaPracticeFieldsAreLimitedToTheInstalledResourceNamespace() {
+        val beta = "com.unoone.agent.beta"
+        val field = "$beta:id/owl_practice_search_field"
+        assertEquals(TargetSemantic.FORM_FIELD, NativeReviewedTargets.semantic(beta, field, "android.widget.EditText"))
+        assertEquals(TargetSemantic.UNKNOWN, NativeReviewedTargets.semantic("unrelated", field, "android.widget.EditText"))
+        assertEquals(TargetSemantic.UNKNOWN, NativeReviewedTargets.semantic("com.unoone.agent", field, "android.widget.EditText"))
+    }
     @Test fun reviewedSearchCandidatesAreNarrowNotGenericFields() {
         assertEquals(TargetSemantic.FORM_FIELD, NativeReviewedTargets.semantic("com.whatsapp", "com.whatsapp:id/search_src_text", "android.widget.EditText"))
         assertEquals(TargetSemantic.UNKNOWN, NativeReviewedTargets.semantic("com.whatsapp", "com.whatsapp:id/message", "android.widget.EditText"))

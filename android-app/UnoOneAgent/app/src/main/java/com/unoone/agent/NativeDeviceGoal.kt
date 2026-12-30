@@ -191,7 +191,7 @@ class NativeOpenAppBrain(private val packageName: String) : UnoBrain {
 object NativeReviewedTargets {
     fun semantic(pkg: String, id: String, cls: String): TargetSemantic {
         // Only this app's exact owned practice IDs and framework classes receive authority.
-        if (pkg == "com.unoone.agent") {
+        if (pkg == "com.unoone.agent" || pkg == "com.unoone.agent.beta") {
             if (id == "$pkg:id/owl_practice_search_field" && cls == "android.widget.EditText") return TargetSemantic.FORM_FIELD
             if (id == "$pkg:id/owl_practice_search_button" && cls == "android.widget.TextView") return TargetSemantic.NAVIGATION
         }

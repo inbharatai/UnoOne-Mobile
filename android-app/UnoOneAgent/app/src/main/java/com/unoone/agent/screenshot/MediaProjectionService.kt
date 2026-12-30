@@ -39,7 +39,7 @@ class MediaProjectionService : Service() {
             return START_NOT_STICKY
         }
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_unoone_mask)
             .setContentTitle("UnoOne screen reading active")
             .setContentText("Screen content stays on this device and is processed with on-device OCR.")
             .addAction(android.R.drawable.ic_media_pause, "Stop", com.unoone.agent.TaskStopReceiver.pendingIntent(this))

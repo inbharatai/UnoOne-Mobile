@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -74,19 +75,6 @@ fun ModelStatusScreen(viewModel: ModelStatusViewModel, onBack: () -> Unit) {
             dismissButton = { TextButton(onClick = viewModel::dismissExperimentalSelection) { Text("Cancel") } }
         )
     }
-    val pendingDeviceCheck by viewModel.pendingDeviceCheck.collectAsState()
-    pendingDeviceCheck?.let { check ->
-        AlertDialog(
-            onDismissRequest = viewModel::dismissDeviceCheck,
-            title = { Text("Device Check — manual, unqualified") },
-            text = { Text(check.summary() + "\nExplicit approval is limited to this exact profile, 24 hours, the shown download and bounded local storage. This is not automatic recommendation, licence clearance, or screenshot consent." +
-                if (check.downloadPreview.allowed) {
-                    "\nDOWNLOAD is storage-only: a working-set estimate miss does not block staging; activation runs a real native load + smoke before anything switches. Load admission still applies in full then."
-                } else "") },
-            confirmButton = { Button(onClick = viewModel::confirmDeviceCheck, enabled = check.downloadPreview.allowed) { Text("Accept manual risk") } },
-            dismissButton = { TextButton(onClick = viewModel::dismissDeviceCheck) { Text("Pause") } }
-        )
-    }
     val pendingMeteredInstall by viewModel.pendingMeteredInstall.collectAsState()
     val activation by viewModel.activation.collectAsState()
 
@@ -119,6 +107,7 @@ fun ModelStatusScreen(viewModel: ModelStatusViewModel, onBack: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .safeDrawingPadding()
             .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {
@@ -338,9 +327,12 @@ private fun BrainCard(
                         spec?.supports(BrainCapability.DEVICE_CONTROL) == true -> result.message
                         !result.installed -> "Artifact not installed"
                         !result.loaded -> "Load failed: ${result.loadError}"
-                        result.proposedTool == null -> "Loaded on ${result.backend}; no tool proposed"
-                        result.toolAccepted -> "Passed on ${result.backend} in ${result.elapsedMs} ms"
-                        else -> "Rejected proposed tool '${result.proposedTool}'"
+                        result.toolAccepted -> "Passed on ${result.backend} in ${result.elapsedMs} ms · ${result.probes.size} checks"
+                        else -> result.probes.filterNot { it.passed }.joinToString("\n") { probe ->
+                            "${probe.id} failed · expected ${probe.expectedTool}, got " +
+                                (probe.actualTool ?: "no proposal") +
+                                if (probe.actualTool == probe.expectedTool) " with unexpected arguments" else ""
+                        }.ifEmpty { "Loaded, but the active model or backend changed. Retry the check." }
                     }
                 )
             }
@@ -461,4 +453,33 @@ private fun DetailLine(label: String, value: String, mono: Boolean = false) {
             modifier = Modifier.weight(0.65f)
         )
     }
+}
+
+/** One approval surface for SmartDeploy, chat and manual model management. */
+@Composable
+internal fun ModelConsentDialog(viewModel: ModelStatusViewModel) {
+    val pending by viewModel.pendingDeviceCheck.collectAsState()
+    val check = pending ?: return
+    val loading = viewModel.pendingLoadCheck
+    val gate = if (loading) check.physicalPreview else check.downloadPreview
+    AlertDialog(
+        onDismissRequest = viewModel::dismissDeviceCheck,
+        title = { Text(if (loading) "Review local model startup" else "Review model download") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(check.profile.modelId, style = MaterialTheme.typography.titleSmall)
+                Text(if (loading) "Use the copy on this phone. Startup checks memory and runs a short local test."
+                    else "Download to this phone. The model needs a separate startup check before use.")
+                Text("Approval lasts up to 24 hours for this profile and its storage limits. Model terms still apply.")
+                if (!gate.allowed) Text(gate.reason)
+                Text(check.summary(), modifier = Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = {
+            Button(onClick = viewModel::confirmDeviceCheck, enabled = gate.allowed) {
+                Text(if (loading) "Approve startup" else "Approve download")
+            }
+        },
+        dismissButton = { TextButton(onClick = viewModel::dismissDeviceCheck) { Text("Pause") } }
+    )
 }

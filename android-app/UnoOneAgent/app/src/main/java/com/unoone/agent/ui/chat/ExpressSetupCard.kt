@@ -46,9 +46,9 @@ fun ExpressSetupCard(
             when {
                 // Idle offer lives in ChatScreen's NO_MODEL branch; every state here flows.
                 state.running -> {
-                    Text("Set up UnoOne brain", style = MaterialTheme.typography.titleSmall)
+                    Text("SmartDeploy · Gemma 4 E2B", style = MaterialTheme.typography.titleSmall)
                     Text(
-                        "${state.phase}  ·  one download at a time, resumes automatically",
+                        state.phase,
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = 4.dp),
                     )
@@ -67,7 +67,7 @@ fun ExpressSetupCard(
                     }
                 }
                 state.meteredAsk -> {
-                    Text("Set up offline brain", style = MaterialTheme.typography.titleSmall)
+                    Text("Confirm model download", style = MaterialTheme.typography.titleSmall)
                     Text(state.phase, style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = 4.dp))
                     Row(
@@ -120,9 +120,9 @@ fun ExpressSetupIdleCard(
             .padding(horizontal = 12.dp, vertical = 4.dp)
     ) {
         Column(Modifier.padding(12.dp)) {
-            Text("UnoOne brain not set up", style = MaterialTheme.typography.titleSmall)
+            Text("SmartDeploy · Gemma 4 E2B", style = MaterialTheme.typography.titleSmall)
             Text(
-                "One tap: detect this device, download the recommended local brain (~2.4 GB) and activate it. Nothing syncs out; downloads run one at a time and resume after interruptions.",
+                "Check this phone, download Gemma 4 E2B (2.59 GB) from Hugging Face, verify it and start it on this device. Use Wi-Fi.",
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 4.dp),
             )

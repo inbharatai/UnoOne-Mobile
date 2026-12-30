@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 365" width="1120" height="365" role="img" aria-labelledby="title desc">
+  <title id="title">A phone alert and two optional WhatsApp updates</title>
+  <desc id="desc">The local reminder stays on Android. Daily summaries at 8 AM and 8 PM and individual due titles each require consent. WhatsApp uses the verified self-chat.</desc>
+  <defs>
+    <linearGradient id="night" x2="1" y2=".6">
+      <stop stop-color="#101326"/><stop offset=".58" stop-color="#19183a"/><stop offset="1" stop-color="#211e47"/>
+    </linearGradient>
+    <linearGradient id="violet" x2=".85" y2="1">
+      <stop stop-color="#c8b6ff"/><stop offset=".5" stop-color="#9473f4"/><stop offset="1" stop-color="#5533bf"/>
+    </linearGradient>
+    <linearGradient id="wire">
+      <stop stop-color="#a28aff"/><stop offset="1" stop-color="#65edd4"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#7651d9" stop-opacity=".38"/><stop offset="1" stop-color="#5942a6" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="paper" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="14" cy="14" r="1.25" fill="#e0d5ff" opacity=".13"/></pattern>
+    <clipPath id="edge"><rect width="1120" height="365" rx="30"/></clipPath>
+    <g id="eye">
+      <ellipse rx="59.5" ry="83.5" fill="#F9FAFF"/>
+      <ellipse cx="-18.5" cy="1.5" rx="21.5" ry="34" fill="#8B5CF6"/>
+      <ellipse cx="-25" cy="-11.5" rx="3.4" ry="5.9" fill="#EAE3FF"/>
+    </g>
+  </defs>
+  <style>
+    text{font-family:"Segoe UI",Arial,sans-serif;fill:#faf9ff}
+    .eyebrow{font-size:19px;font-weight:700;letter-spacing:3px;fill:#c9baff}
+    .headline{font-size:31px;font-weight:700;letter-spacing:-.6px}
+    .caption{font-size:23px;fill:#d1cceb}
+    .accent{fill:#7eefd4;font-weight:600}
+    .stroke{stroke-linecap:round;stroke-linejoin:round;fill:none}
+
+    .path{stroke-dasharray:4 14;animation:travel 4s linear infinite}
+    .bell{transform-origin:0 -22px;animation:ring 6s ease-in-out infinite}
+    .ping{animation:ping 6s ease-out infinite}
+    @keyframes ring{0%,23%,100%{transform:rotate(0)}5%,15%{transform:rotate(13deg)}10%,20%{transform:rotate(-13deg)}}
+    @keyframes ping{0%{opacity:.85;transform:scale(.9)}32%,100%{opacity:0;transform:scale(1.42)}}
+    @keyframes travel{to{stroke-dashoffset:-108}}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  </style>
+  <g clip-path="url(#edge)">
+    <rect width="1120" height="365" fill="url(#night)"/>
+    <rect width="1120" height="365" fill="url(#paper)"/>
+
+    <ellipse cx="170" cy="173" rx="350" ry="256" fill="url(#light)"/>
+    <text x="58" y="58" class="eyebrow">ON YOUR PHONE</text>
+    <text x="620" y="58" class="eyebrow">OPTIONAL · YOUR SELF-CHAT</text>
+    <g transform="translate(116 187)">
+      <circle r="54" class="ping" stroke="#bfa4ff" stroke-width="2" fill="none"/>
+      <circle r="51" fill="url(#violet)"/>
+      <g class="bell">
+        <path d="M-22 15c3-5 5-9 5-20a17 17 0 0 1 34 0c0 11 2 15 5 20z" fill="#fff"/>
+        <circle cy="-21" r="5" fill="#fff"/>
+        <path d="M-6 21q6 10 12 0" fill="white" stroke="#fff" stroke-width="3"/>
+      </g>
+    </g>
+    <text x="205" y="172" class="headline">Water the basil</text>
+    <text x="205" y="212" class="caption">Android notification</text>
+    <path id="routes" d="M461 184H513Q543 184 543 154V147Q543 125 569 125H618 M461 184H513Q543 184 543 214V226Q543 250 569 250H618" class="stroke" stroke="#534a80" stroke-width="3"/>
+    <use href="#routes" class="path" style="stroke:#ab94f7"/>
+    <circle cx="543" cy="184" r="9" fill="#bfadff" stroke="#27224a" stroke-width="4"/>
+    <g transform="translate(656 125)">
+      <circle r="35" fill="#153d44" stroke="#79e9cc" stroke-width="2"/>
+      <circle r="17" class="stroke" stroke="#8bf5da" stroke-width="3"/>
+      <path d="M0-10V0l8 5" class="stroke" stroke="#8bf5da" stroke-width="3"/>
+    </g>
+    <text x="716" y="122" class="headline">Daily summaries</text>
+    <text x="716" y="158" class="caption">8 AM and 8 PM</text>
+    <g transform="translate(656 250)">
+      <circle r="35" fill="#153d44" stroke="#79e9cc" stroke-width="2"/>
+      <path d="M-15-13h30v23H0l-8 7v-7h-7Z M-8-5H8M-8 2H3" class="stroke" stroke="#8bf5da" stroke-width="3"/>
+    </g>
+    <text x="716" y="247" class="headline">Due reminders</text>
+    <text x="716" y="283" class="caption">Share the title when due</text>
+    <text x="58" y="316" class="caption accent">Works without WhatsApp</text>
+  </g>
+</svg>

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 338" width="1120" height="338" role="img" aria-labelledby="title desc">
+  <title id="title">SmartDeploy · First local model</title>
+  <desc id="desc">Check phone memory. Download Gemma 4 E2B on Wi-Fi. Verify the file, then try a local reply. Setup illustration.</desc>
+  <defs>
+    <linearGradient id="night" x2="1" y2=".6">
+      <stop stop-color="#101326"/><stop offset=".58" stop-color="#19183a"/><stop offset="1" stop-color="#211e47"/>
+    </linearGradient>
+    <linearGradient id="violet" x2=".85" y2="1">
+      <stop stop-color="#c8b6ff"/><stop offset=".5" stop-color="#9473f4"/><stop offset="1" stop-color="#5533bf"/>
+    </linearGradient>
+    <linearGradient id="wire" gradientUnits="userSpaceOnUse" x1="258" x2="862">
+      <stop stop-color="#a28aff"/><stop offset="1" stop-color="#65edd4"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#7651d9" stop-opacity=".38"/><stop offset="1" stop-color="#5942a6" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="paper" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="14" cy="14" r="1.25" fill="#e0d5ff" opacity=".13"/></pattern>
+    <clipPath id="edge"><rect width="1120" height="338" rx="30"/></clipPath>
+    <g id="eye">
+      <ellipse rx="59.5" ry="83.5" fill="#F9FAFF"/>
+      <ellipse cx="-18.5" cy="1.5" rx="21.5" ry="34" fill="#8B5CF6"/>
+      <ellipse cx="-25" cy="-11.5" rx="3.4" ry="5.9" fill="#EAE3FF"/>
+    </g>
+  </defs>
+  <style>
+    text{font-family:"Segoe UI",Arial,sans-serif;fill:#faf9ff}
+    .eyebrow{font-size:19px;font-weight:700;letter-spacing:3px;fill:#c9baff}
+    .headline{font-size:31px;font-weight:700;letter-spacing:-.6px}
+    .caption{font-size:23px;fill:#d1cceb}
+    .accent{fill:#7eefd4;font-weight:600}
+    .stroke{stroke-linecap:round;stroke-linejoin:round;fill:none}
+
+    .flow{stroke-dasharray:8 18;animation:travel 2.6s linear infinite}
+    .arrow{animation:drop 4.5s ease-in-out infinite}
+    .signal{transform-box:fill-box;transform-origin:center;animation:voice 1.55s ease-in-out infinite alternate}
+    .card{animation:float 4.5s ease-in-out infinite}
+    @keyframes travel{to{stroke-dashoffset:-104}}
+    @keyframes drop{0%,35%,74%,100%{transform:translateY(0)}52%{transform:translateY(8px)}}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    @keyframes voice{0%{transform:scaleY(.45)}100%{transform:scaleY(1.1)}}
+    @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  </style>
+  <g clip-path="url(#edge)">
+    <rect width="1120" height="338" fill="url(#night)"/>
+    <rect width="1120" height="338" fill="url(#paper)"/>
+
+    <ellipse cx="551" cy="122" rx="490" ry="262" fill="url(#light)"/>
+    <path d="M258 129H470 M650 129H862" stroke="#514982" stroke-width="3"/>
+    <path d="M258 129H470 M650 129H862" stroke="url(#wire)" stroke-width="4" stroke-linecap="round" class="flow"/>
+    <g transform="translate(193 128)">
+      <g class="card">
+        <rect x="-42" y="-73" width="85" height="147" rx="21" fill="url(#violet)"/>
+        <rect x="-37" y="-68" width="75" height="137" rx="17" fill="#151436"/>
+        <rect x="-12" y="-61" width="24" height="5" rx="2.5" fill="#686189"/>
+        <use href="#eye" transform="scale(.37)"/>
+        <path d="M-13 58h26" class="stroke" stroke="#ab9ad8" stroke-width="4"/>
+        <circle cx="43" cy="33" r="23" fill="#79efd4" stroke="#171838" stroke-width="4"/>
+        <path d="m34 33 6 6 12-13" class="stroke" stroke="#14283b" stroke-width="5"/>
+      </g>
+    </g>
+    <g transform="translate(560 128)">
+      <path d="M-73 15v15L0 67l73-37V15" fill="#503ab0"/>
+      <path d="m-73 15 73-37 73 37L0 52Z" fill="url(#violet)" stroke="#bba4ff" stroke-width="2"/>
+      <path d="m-73 -4 73-37 73 37L0 33Z" fill="#402c84" stroke="#bcaaff" stroke-width="2"/>
+      <path d="m-73 -23 73-37 73 37L0 14Z" fill="url(#violet)" stroke="#e5dcff" stroke-width="2"/>
+      <g class="arrow"><path d="M0-79v52m-17-16 17 18 17-18" class="stroke" stroke="#fff" stroke-width="8"/></g>
+    </g>
+    <g transform="translate(925 129)">
+      <path d="M-48 -58H46Q73-58 73-31V23Q73 48 46 48H-25L-57 68V46Q-73 42-73 20V-32Q-73-58-48-58Z" fill="#232452" stroke="#ada0ff" stroke-width="3"/>
+      <rect class="signal" x="-51" y="-13" width="7" height="14" rx="3.5" fill="#78efd4" style="animation-delay:-0s"/>
+      <rect class="signal" x="-39" y="-23.5" width="7" height="35" rx="3.5" fill="#78efd4" style="animation-delay:-0.38s"/>
+      <rect class="signal" x="-27" y="-16.5" width="7" height="21" rx="3.5" fill="#78efd4" style="animation-delay:-0.76s"/>
+      <rect class="signal" x="-15" y="-32" width="7" height="52" rx="3.5" fill="#78efd4" style="animation-delay:-1.1400000000000001s"/>
+      <rect class="signal" x="-3" y="-40.5" width="7" height="69" rx="3.5" fill="#78efd4" style="animation-delay:-1.52s"/>
+      <rect class="signal" x="9" y="-22" width="7" height="32" rx="3.5" fill="#78efd4" style="animation-delay:-1.9s"/>
+      <rect class="signal" x="21" y="-30" width="7" height="48" rx="3.5" fill="#78efd4" style="animation-delay:-2.2800000000000002s"/>
+      <rect class="signal" x="33" y="-20" width="7" height="28" rx="3.5" fill="#78efd4" style="animation-delay:-2.66s"/>
+      <rect class="signal" x="45" y="-12" width="7" height="12" rx="3.5" fill="#78efd4" style="animation-delay:-3.04s"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="193" y="258" class="headline">Check your phone</text>
+      <text x="193" y="298" class="caption">8 GB RAM minimum</text>
+      <text x="560" y="258" class="headline">Get Gemma 4 E2B</text>
+      <text x="560" y="298" class="caption">2.59 GB over Wi-Fi</text>
+      <text x="925" y="258" class="headline">Verify and start</text>
+      <text x="925" y="298" class="caption">Try a local reply</text>
+    </g>
+  </g>
+</svg>

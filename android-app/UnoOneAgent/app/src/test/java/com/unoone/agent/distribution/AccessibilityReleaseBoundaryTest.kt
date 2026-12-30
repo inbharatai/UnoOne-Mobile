@@ -34,10 +34,11 @@ class AccessibilityReleaseBoundaryTest {
         assertFalse(AccessibilityDistributionPolicy.allows(host(ApplicationInfo.FLAG_TEST_ONLY)))
         assertTrue(AccessibilityDistributionPolicy.allows(host(ApplicationInfo.FLAG_DEBUGGABLE)))
     }
+    @Test fun privateBuildRequiresExactHostServiceAndBooleanMarker() = checkHost("com.unoone.agent")
+    @Test fun betaRequiresExactHostServiceAndBooleanMarker() = checkHost("com.unoone.agent.beta")
     @Suppress("DEPRECATION")
-    @Test fun privateBuildRequiresExactHostServiceAndBooleanMarker() {
+    private fun checkHost(pkg: String) {
         val pm = mock<PackageManager>()
-        val pkg = "com.unoone.agent"
         val marker = "com.unoone.agent.ACCESSIBILITY_RELEASE"
         val host = object : ContextWrapper(ApplicationProvider.getApplicationContext<Context>()) {
             override fun getApplicationInfo() = ApplicationInfo().apply { packageName = pkg; flags = 0 }

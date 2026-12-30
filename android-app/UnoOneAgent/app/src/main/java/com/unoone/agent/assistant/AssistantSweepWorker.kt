@@ -103,7 +103,7 @@ class AssistantSweepWorker(
         val manager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         manager.createNotificationChannel(NotificationChannel(CHANNEL_ID, "UnoOne assistant", NotificationManager.IMPORTANCE_DEFAULT))
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_unoone_mask)
             .setContentTitle("Your day")
             .setContentText(com.unoone.agent.life.MorningBrief.notificationText(brief, briefLate).take(400))
             .setStyle(NotificationCompat.BigTextStyle().bigText(brief.text.take(2_500)))
@@ -112,7 +112,7 @@ class AssistantSweepWorker(
             // The brief carries amounts, names and messages: on a locked screen only the count shows.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(NotificationCompat.Builder(applicationContext, CHANNEL_ID)
-                .setSmallIcon(R.mipmap.ic_launcher).setContentTitle("Your day")
+                .setSmallIcon(R.drawable.ic_unoone_mask).setContentTitle("Your day")
                 .setContentText(com.unoone.agent.life.MorningBrief.lockedText(brief)).build())
             .build()
         // Runtime-revocable on API 33+: checked again right at the post (canPostAlerts() ran before the brief was composed).
@@ -159,7 +159,7 @@ class AssistantSweepWorker(
                 .putExtra(com.unoone.agent.MainActivity.EXTRA_ROUTE, "notification-intake"),
             android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_unoone_mask)
             .setContentTitle(title.take(80))
             .setContentText(text.take(400))
             .setStyle(NotificationCompat.BigTextStyle().bigText(text.take(2_000)))
@@ -193,7 +193,7 @@ class AssistantSweepWorker(
         manager.createNotificationChannel(NotificationChannel(
             SWEEP_CHANNEL_ID, "UnoOne assistant sweeps", NotificationManager.IMPORTANCE_LOW))
         val notification = NotificationCompat.Builder(applicationContext, SWEEP_CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_unoone_mask)
             .setContentTitle("UnoOne assistant checking in")
             .setOngoing(true)
             .build()

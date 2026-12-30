@@ -33,6 +33,28 @@ def check_native(name, data):
     require(loads and all(loads), f"Missing 16 KiB load alignment in {name}")
 
 
+# Release smoke check. These names and English entry points must survive R8.
+# Finding them cannot establish account access, permissions or delivery.
+PUBLIC_FEATURES = {
+    "SmartDeploy": ("Lcom/unoone/agent/model/ModelDownloadWorker;", "Automatic model setup"),
+    "voice": ("Lcom/unoone/agent/voice/VoiceService;", "Set up offline voice",
+              "Review microphone permission", "modified_beam_search", "If you meant the day"),
+    "mail": ("imap.gmail.com", "Connect and test"),
+    "self-chat": ("Lcom/unoone/agent/life/SelfDigestWorker;", "Auto-send my updates to myself",
+                  "Test my WhatsApp setup", "UnoOne beta self-test"),
+    "due reminders": ("Lcom/unoone/agent/life/DueReminderWorker;", "Send each due reminder to my WhatsApp"),
+}
+
+
+def check_code(chunks, public):
+    missing = {text.encode("ascii"): feature for feature, terms in PUBLIC_FEATURES.items()
+               for text in terms} if public else {}
+    for data in chunks:
+        require(b"DebugCommandReceiver" not in data, "Debug commands in release APK")
+        missing = {token: group for token, group in missing.items() if token not in data}
+    require(not missing, "Missing public controls or components: " + ", ".join(sorted(set(missing.values()))))
+
+
 def check_apk(apk, variant, certificate, kit):
     def run(tool, *args):
         return subprocess.check_output([kit / tool, *args], text=True, encoding="utf8")
@@ -47,9 +69,12 @@ def check_apk(apk, variant, certificate, kit):
     require("cn=android debug" not in sign.lower(), "Development signer")
     run("zipalign", "-c", "-P", "16", "4", apk)
     badging = run("aapt", "dump", "badging", apk)
-    private = variant == "accessibility"
-    version = "0.12.0-beta" + ("-accessibility" if private else "")
-    require(f"package: name='com.unoone.agent' versionCode='13' versionName='{version}'" in badging,
+    public = variant == "public-beta"
+    with_service = public or variant == "accessibility"
+    package = "com.unoone.agent.beta" if public else "com.unoone.agent"
+    code = 17 if public else 13
+    version = "0.13.0-beta.1" if public else "0.12.0-beta" + ("-accessibility" if with_service else "")
+    require(f"package: name='{package}' versionCode='{code}' versionName='{version}'" in badging,
             "Wrong app, build number or variant")
     for entry in ("sdkVersion:'28'", "targetSdkVersion:'35'", "native-code: 'arm64-v8a'"):
         require(entry in badging.splitlines(), f"Missing {entry}")
@@ -58,7 +83,17 @@ def check_apk(apk, variant, certificate, kit):
     require("DebugCommandReceiver" not in manifest, "Debug receiver in manifest")
     for marker in ("UnoOneAccessibilityService", "android.permission.BIND_ACCESSIBILITY_SERVICE",
                    "com.unoone.agent.ACCESSIBILITY_RELEASE"):
-        require((marker in manifest) == private, f"Unexpected variant setting for {marker}")
+        require((marker in manifest) == with_service, f"Unexpected variant setting for {marker}")
+    if with_service:
+        services = re.findall(r"^      E: service\b.*?(?=^      E: |^    E: |\Z)", manifest, re.M | re.S)
+        selected = [s for s in services if "UnoOneAccessibilityService" in s]
+        require(len(selected) == 1, "Expected exactly one accessibility service")
+        service = selected[0]
+        require('="android.permission.BIND_ACCESSIBILITY_SERVICE"' in service
+                and '="com.unoone.agent.ACCESSIBILITY_RELEASE"' in service
+                and re.search(r"android:exported\([^)]+\)=\(type 0x12\)0x0\s", service)
+                and re.search(r"android:value\([^)]+\)=\(type 0x12\)0xffffffff\s", service),
+                "Incorrect optional Accessibility service boundary")
     queries = re.search(r"^    E: queries\b.*?(?=^    E: |\Z)", manifest, re.M | re.S)
     for service in ("android.intent.action.TTS_SERVICE", "android.speech.RecognitionService"):
         require(queries and f'="{service}"' in queries.group(), f"Missing query for {service}")
@@ -67,30 +102,56 @@ def check_apk(apk, variant, certificate, kit):
         files = z.namelist()
         require(len(set(files)) == len(files) and z.testzip() is None, "Bad ZIP or duplicate entries")
         dex = [n for n in files if re.fullmatch(r"classes[0-9]*\.dex", n)]
-        require(dex and not any(b"DebugCommandReceiver" in z.read(n) for n in dex),
-                "Unexpected DEX contents")
+        require(dex, "Missing DEX contents")
+        check_code((z.read(n) for n in dex), public)
         libs = [n for n in files if n.startswith("lib/") and n.endswith(".so")]
         for name in libs:
             check_native(name, z.read(name))
         vault = hashlib.sha256(z.read("lib/arm64-v8a/libunoone_android_vault_jni.so")).hexdigest()
-        require(hashlib.sha256(z.read("unoone/potion2.q8")).hexdigest() ==
-                "a6efe0c636ef3d7f64fe2aaae39e216c05a37547be2c561659efe5bcb6d0978d",
-                "Unexpected recall resource")
+        if public:
+            require("application-label:'UnoOne Mobile'" in badging, "Unexpected public app name")
+            require(not any(n.lower().endswith(("potion2.q8", "espeak-ng-data.zip", ".litertlm",
+                                                ".onnx", ".keystore", "signing.properties"))
+                            for n in files), "Private resources or model in public APK")
+            models = json.loads(z.read("assets/models_manifest.json"))["models"]
+            for model in models:
+                for resource in model["files"]:
+                    asset = resource.get("asset")
+                    if asset:
+                        require("assets/" + asset in files, "Missing local model asset: " + asset)
+            voice = next(m for m in models if m["id"] == "sherpa-tts-en")
+            dictionary = next(f for f in voice["files"] if f["name"] == "espeak-ng-data.zip")
+            require(dictionary["url"] == "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/espeak-ng-data.zip"
+                    and dictionary["sha256"] == "bc4525eafe31b4e3f5e43aea495f3169e97dd2544f1bbfe95514ce8a61baee39"
+                    and dictionary["sizeBytes"] == 9037020 and dictionary["expansionLimitBytes"] == 17991651,
+                    "Unexpected English pronunciation dictionary")
+            gemma = [m for m in models if m["id"] == "gemma-4-e2b"]
+            require(len(gemma) == 1 and len(gemma[0]["files"]) == 1, "Missing E2B manifest")
+            item = gemma[0]["files"][0]
+            require(item["sha256"] == "181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c"
+                    and item["sizeBytes"] == 2588147712
+                    and item["url"] == "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/"
+                    "b3ca0d2f076785a8f4b2219ddbd2bdb99954eae1/gemma-4-E2B-it.litertlm",
+                    "Unexpected E2B download")
+        else:
+            require(hashlib.sha256(z.read("unoone/potion2.q8")).hexdigest() ==
+                    "a6efe0c636ef3d7f64fe2aaae39e216c05a37547be2c561659efe5bcb6d0978d",
+                    "Unexpected recall resource")
         require(not any(n.lower().endswith((".jks", ".p12", ".keystore", ".gguf", ".safetensors"))
                         for n in files), "Unexpected asset in package")
     digest = hashlib.sha256()
     with apk.open("rb") as f:
         for chunk in iter(lambda: f.read(1048576), b""):
             digest.update(chunk)
-    return dict(file=apk.name, version=version, version_code=13, sha256=digest.hexdigest(),
+    return dict(file=apk.name, version=version, version_code=code, package=package, sha256=digest.hexdigest(),
                 signer_sha256=expected, dex_files=len(dex), arm64_libraries=len(libs),
-                vault_sha256=vault, accessibility=private, bytes=apk.stat().st_size)
+                vault_sha256=vault, accessibility=with_service, bytes=apk.stat().st_size)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("apk", type=Path)
-    parser.add_argument("--variant", choices=("restricted", "accessibility"), required=True)
+    parser.add_argument("--variant", choices=("restricted", "accessibility", "public-beta"), required=True)
     parser.add_argument("--certificate", required=True, help="Trusted release certificate SHA-256")
     parser.add_argument("--tools", type=Path, default=Path(os.getenv("ANDROID_HOME", "")) /
                         "build-tools" / "35.0.0")

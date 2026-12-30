@@ -312,13 +312,18 @@ class ModelStatusViewModel(
 
     private val _pendingDeviceCheck = MutableStateFlow<com.unoone.agent.modelmanager.AndroidModelAdmission.Check?>(null)
     val pendingDeviceCheck = _pendingDeviceCheck.asStateFlow()
-    private var pendingLoadCheck = false
+    var pendingLoadCheck = false
+        private set
     private var expressAwaitingConsent: String? = null
-    fun dismissDeviceCheck() { _pendingDeviceCheck.value = null; pendingLoadCheck = false }
+    fun dismissDeviceCheck() {
+        _pendingDeviceCheck.value = null
+        pendingLoadCheck = false
+        expressAwaitingConsent = null
+    }
     fun installModel(id: String) {
         if (_busy.value) return
         viewModelScope.launch {
-            pendingLoadCheck = false
+            dismissDeviceCheck()
             _pendingDeviceCheck.value = withContext(Dispatchers.IO) { runCatching { modelManager.deviceCheck(id) }.getOrNull() }
             if (_pendingDeviceCheck.value == null) _resultMessage.value = "Device Check unavailable; download paused."
         }
@@ -391,6 +396,57 @@ class ModelStatusViewModel(
         }
     }
 
+    // Persist only the ID of an explicitly approved default setup. A manual download,
+    // historical worker or unrelated stage is never authorization to start the model.
+    private val setupPrefs by lazy { appContext.getSharedPreferences("smartdeploy-v1", Context.MODE_PRIVATE) }
+
+    init {
+        viewModelScope.launch {
+            val modelId = BrainModelRegistry.defaultProfile.manifestId
+            val pending = withContext(Dispatchers.IO) {
+                runCatching {
+                    val id = setupPrefs.getString(modelId, null) ?: return@runCatching null
+                    workManager.getWorkInfoById(java.util.UUID.fromString(id)).get()
+                }.getOrNull()
+            } ?: return@launch
+            if (_express.value != null || !AgentRuntimeGate.isEnabled() ||
+                ModelDownloadWorker.MODEL_TAG_PREFIX + modelId !in pending.tags ||
+                application.resolveSelectedBrain().manifestId != modelId ||
+                pending.state in setOf(WorkInfo.State.FAILED, WorkInfo.State.CANCELLED)) return@launch
+            if (_express.value != null || _brainBusy.value) return@launch
+            _express.value = ExpressState(modelId, true, "Resuming setup…")
+            followSetup(modelId, pending.id)
+        }
+    }
+
+    /** Explicitly attach to a transfer started in an older app, never queue a second writer. */
+    fun finishRunningSetup() {
+        val modelId = BrainModelRegistry.defaultProfile.manifestId
+        if (_express.value?.running == true) return
+        _express.value = ExpressState(modelId, true, "Checking the current download…")
+        viewModelScope.launch {
+            val active = withContext(Dispatchers.IO) {
+                runCatching {
+                    workManager.getWorkInfosForUniqueWork(ModelDownloadWorker.UNIQUE_WORK).get()
+                        .singleOrNull { !it.state.isFinished && ModelDownloadWorker.MODEL_TAG_PREFIX + modelId in it.tags }
+                }.getOrNull()
+            }
+            if (active == null) {
+                _express.value = null
+                refresh()
+                return@launch
+            }
+            rememberSetup(modelId, active.id)
+            followSetup(modelId, active.id)
+        }
+    }
+
+    private suspend fun rememberSetup(modelId: String, id: java.util.UUID) {
+        if (modelId == BrainModelRegistry.defaultProfile.manifestId) withContext(Dispatchers.IO) {
+            setupPrefs.edit().putString(modelId, id.toString()).commit()
+        }
+    }
+
     fun startExpressSetup(modelId: String) {
         if (_express.value?.running == true) return
         if (_busy.value) {
@@ -400,6 +456,14 @@ class ModelStatusViewModel(
         _expressDefault.value = modelId
         viewModelScope.launch {
             _express.value = ExpressState(modelId, true, "Checking this device…")
+            // Completed downloads need load admission, even when offline or low on free disk.
+            val staged = withContext(Dispatchers.IO) { runCatching { modelManager.stagedBundle(modelId) }.getOrNull() }
+            if (staged != null) {
+                val admission = withContext(Dispatchers.IO) { modelManager.beforeNativeLoad(modelId) }
+                if (admission != null) requestLoadConsent(modelId, admission)
+                else finishExpressActivation(modelId)
+                return@launch
+            }
             val check = withContext(Dispatchers.IO) { runCatching { modelManager.deviceCheck(modelId) }.getOrNull() }
             if (check == null) {
                 _express.value = ExpressState(modelId, false, "Device Check unavailable; download paused.", failed = true)
@@ -429,22 +493,6 @@ class ModelStatusViewModel(
     }
 
     private suspend fun expressDownloadAndActivate(modelId: String, allowMetered: Boolean) {
-        // P1.9 reclaim: a sealed, verified staged bundle from an earlier interrupted/lapsed
-        // activation (e.g. the Oct-19 lowMemory post-load veto that left ~2.4 GB unregistered)
-        // is usable WITHOUT a second 2.4 GB transfer. Reuse it and go straight to activation.
-        val reclaim = withContext(Dispatchers.IO) { runCatching { modelManager.stagedBundle(modelId) }.getOrNull() }
-        if (reclaim != null) {
-            // 2026-12-27 device run: a staged bundle whose 24 h approval lapsed used to loop on
-            // POLICY_EXPIRED. Ask for the one explicit approval first, like the Models screen.
-            val admission = runCatching { modelManager.beforeNativeLoad(modelId) }.getOrNull()
-            if (admission != null) {
-                requestLoadConsent(modelId, admission)
-                return
-            }
-            _express.value = ExpressState(modelId, true, "Found a completed download on this device — verifying and activating it…")
-            finishExpressActivation(modelId)
-            return
-        }
         _express.value = ExpressState(modelId, true, "Queuing the download…")
         if (!modelManager.approveManualInstall(modelId, allowMetered)) {
             _express.value = ExpressState(modelId, false, "Risk policy not saved; download paused.", failed = true)
@@ -455,24 +503,43 @@ class ModelStatusViewModel(
             _express.value = ExpressState(modelId, false, _resultMessage.value ?: "Download paused.", failed = true)
             return
         }
-        when (awaitInstallOutcome(modelId, requestId)) {
+        rememberSetup(modelId, requestId)
+        followSetup(modelId, requestId)
+    }
+
+    private suspend fun followSetup(modelId: String, requestId: java.util.UUID) {
+        val result = awaitInstallOutcome(modelId, requestId)
+        val bundleId = result?.outputData?.getString(ModelDownloadWorker.KEY_BUNDLE_ID)
+        withContext(Dispatchers.IO) {
+            if (setupPrefs.getString(modelId, null) == requestId.toString()) setupPrefs.edit().remove(modelId).commit()
+        }
+        when (result?.state) {
             WorkInfo.State.SUCCEEDED -> { /* continue to activation below */ }
             WorkInfo.State.CANCELLED -> {
-                _express.value = ExpressState(modelId, false, "Download cancelled; partial data kept — tap Express again to resume.", failed = true)
+                _express.value = ExpressState(modelId, false, "Download cancelled; partial data kept — tap Resume setup to continue.", failed = true)
                 return
             }
             else -> {
                 _express.value = ExpressState(modelId, false,
-                    "Download failed: ${_resultMessage.value ?: "network error"}; partial data kept — tap Express again to resume.", failed = true)
+                    "Download failed: ${_resultMessage.value ?: "network error"}; partial data kept — tap Resume setup to continue.", failed = true)
                 return
             }
         }
-        _express.value = ExpressState(modelId, true, "Sealing the downloaded bundle…")
+        if (result == null || bundleId.isNullOrBlank() || !AgentRuntimeGate.isEnabled() ||
+            result.outputData.getString(ModelDownloadWorker.KEY_MODEL_ID) != modelId) {
+            _express.value = ExpressState(modelId, false, "Check the download in Model status.", failed = true)
+            return
+        }
+        _express.value = ExpressState(modelId, true, "Checking the downloaded files…")
         val sealed = com.unoone.agent.smartdeploy.awaitVerifiedStage {
-            withContext(Dispatchers.IO) { modelManager.stagedBundle(modelId) != null }
+            withContext(Dispatchers.IO) { modelManager.stagedBundle(modelId)?.bundleId == bundleId }
         }
         if (!sealed) {
             _express.value = ExpressState(modelId, false, "Bundle did not seal after download; see Models screen.", failed = true)
+            return
+        }
+        if (!AgentRuntimeGate.isEnabled() || application.resolveSelectedBrain().manifestId != modelId) {
+            _express.value = ExpressState(modelId, false, "Model selection changed. Review the download in Model status.", failed = true)
             return
         }
         finishExpressActivation(modelId)
@@ -502,10 +569,20 @@ class ModelStatusViewModel(
             }
         }
         _express.value = ExpressState(modelId, true, "Activating (verifying + local smoke test)…")
+        if (_brainBusy.value) {
+            _express.value = ExpressState(modelId, false, "Model is busy. Wait for it to finish, then try again.", failed = true)
+            return
+        }
+        // A previous attempt's terminal signal must never complete a new activation.
+        _activation.value = null
         activateStaged(modelId)
         // The activation lane publishes its own state via `activation`; mirror the outcome.
         var waitedMs = 0L
         while (waitedMs < 180_000L) {
+            if (!_brainBusy.value && _activation.value?.phase !in listOf(StagedActivation.Phase.ACTIVE, StagedActivation.Phase.FAILED)) {
+                _express.value = ExpressState(modelId, false, _resultMessage.value ?: _activation.value?.detail ?: "Model setup paused.", failed = true)
+                return
+            }
             when (_activation.value?.let { it.modelId == modelId && it.phase != StagedActivation.Phase.STAGED }) {
                 true -> { /* a transitional or terminal state has arrived */ }
                 null, false -> { delay(1_000); waitedMs += 1_000; continue }
@@ -533,20 +610,34 @@ class ModelStatusViewModel(
     }
 
     /** Only the request just enqueued can advance this download into activation. */
-    private suspend fun awaitInstallOutcome(modelId: String, id: java.util.UUID): WorkInfo.State? {
-        repeat(45 * 60) {
+    private suspend fun awaitInstallOutcome(modelId: String, id: java.util.UUID): WorkInfo? {
+        // Slow Wi-Fi can take more than 45 minutes. Stay with the actual worker.
+        while (true) {
             delay(1_000)
             val info = withContext(Dispatchers.IO) {
                 runCatching { workManager.getWorkInfoById(id).get() }.getOrNull()
             } ?: return null
-            if (info.state.isFinished) return info.state
+            if (info.state.isFinished) {
+                if (info.state == WorkInfo.State.FAILED) {
+                    _resultMessage.value = info.outputData.getString(ModelDownloadWorker.KEY_ERROR) ?: "Transfer stopped"
+                }
+                return info
+            }
+            if (info.state == WorkInfo.State.ENQUEUED || info.state == WorkInfo.State.BLOCKED) {
+                val message = if (info.runAttemptCount == 0) "Waiting for a suitable connection…" else "Transfer interrupted. Waiting to resume…"
+                _express.value = _express.value?.copy(phase = message)
+                continue
+            }
             val percent = info.progress.getInt(ModelDownloadWorker.KEY_PERCENT, -1)
             val current = _express.value
-            if (current?.modelId == modelId && percent in 0..100 && percent > current.percent) {
-                _express.value = current.copy(percent = percent, phase = "Downloading… $percent%")
+            if (current?.modelId == modelId && percent in 0..100) {
+                val mb = info.progress.getLong(ModelDownloadWorker.KEY_DOWNLOADED, 0L) / 1_000_000
+                val total = info.progress.getLong(ModelDownloadWorker.KEY_TOTAL, 0L) / 1_000_000
+                val phase = if (percent == 100) "Checking the downloaded file…"
+                    else if (total > 0) "Downloading · $mb of $total MB" else "Downloading…"
+                _express.value = current.copy(percent = percent, phase = phase)
             }
         }
-        return null
     }
 
     fun cancelInstall() {
@@ -649,6 +740,7 @@ class ModelStatusViewModel(
         }
         val admissionError = modelManager.beforeNativeLoad(spec.manifestId)
         if (admissionError != null) {
+            expressAwaitingConsent = null
             pendingLoadCheck = true
             _pendingDeviceCheck.value = runCatching { modelManager.deviceCheck(spec.manifestId, loading = true) }.getOrNull()
             _resultMessage.value = "Load paused: $admissionError"

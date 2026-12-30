@@ -128,6 +128,9 @@ class SherpaSttEngine(
             // We transcribe whole utterances, not a live mic feed, so endpoint detection is not
             // useful here; disable it so the recognizer does not cut off mid-utterance.
             enableEndpoint = false
+            // Retain competing word sequences until the following sounds disambiguate them.
+            decodingMethod = "modified_beam_search"
+            maxActivePaths = 4
         }
         // Models live on external storage (absolute paths); pass a null assetManager so Sherpa-ONNX
         // takes its newFromFile() native path. A non-null AssetManager makes Sherpa resolve the
@@ -236,9 +239,10 @@ class SherpaSttEngine(
         return try {
             stream = nativeStreams.own(rec.createStream()) { it.release() }
             stream.acceptWaveform(samples, 16000)
-            // Drain the streaming decoder: feed the whole utterance at once, then keep decoding
-            // while frames remain queued. This turns the streaming recognizer into a single-shot
-            // transcriber (equivalent to offline decoding) for a complete captured clip.
+            // A manual stop can leave the last syllable in a partial Zipformer chunk.
+            // Supply 240 ms of look-ahead, then flush. Keep quality scoring on real samples.
+            stream.acceptWaveform(FloatArray(3840), 16000)
+            stream.inputFinished()
             while (rec.isReady(stream)) {
                 rec.decode(stream)
             }

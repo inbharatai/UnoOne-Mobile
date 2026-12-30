@@ -1607,7 +1607,12 @@ class AgentOrchestrator(
         }
 
         // Weather and calendar asks (2026-11-29): one question, one direct answer, no model.
-        val quick = quickAnswerProvider?.let { provider ->
+        val spokenDate = if (inputType == InputType.VOICE) {
+            com.unoone.agent.localbrain.RuleBasedParser.spokenClockAnswer(sanitizedText)
+        } else null
+        val quick = spokenDate?.let {
+            com.unoone.agent.life.QuickAnswers.Answer(it, it, "local_date", true)
+        } ?: quickAnswerProvider?.let { provider ->
             try { provider(sanitizedText) }
             catch (cancel: kotlinx.coroutines.CancellationException) { throw cancel }
             catch (e: Exception) { Logger.w("Orchestrator: quick answer unavailable: ${e.message}"); null }
@@ -2683,6 +2688,7 @@ class AgentOrchestrator(
     }
     internal fun isDeterministicVoiceRule(text: String): Boolean {
         if (RetainedVoiceRules.requiresDraftClarification(text)) return false
+        if (com.unoone.agent.localbrain.RuleBasedParser.spokenClockAnswer(text) != null) return true
         if (VoiceFastReply.replyFor(InputSanitizer.sanitize(text), currentVoiceLanguageCode()) != null ||
             VoiceLanguage.extractRequest(InputSanitizer.sanitize(text)) != null) return true
         // Registered plans are already frozen, hashed and kept in legacyPlans. Do not reparse

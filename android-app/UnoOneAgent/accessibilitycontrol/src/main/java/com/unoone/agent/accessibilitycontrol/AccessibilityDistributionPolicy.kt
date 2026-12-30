@@ -8,7 +8,7 @@ import android.content.pm.PackageManager
 
 /** Host APK authority, not library debug status, device developer options or an app preference. */
 object AccessibilityDistributionPolicy {
-    const val DENIED = "Development-only Accessibility API unavailable in restricted release; not Google Play approved"
+    const val DENIED = "Accessibility is unavailable in this build."
     internal fun allowsFlags(flags: Int?): Boolean = flags != null &&
         flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
 
@@ -17,7 +17,8 @@ object AccessibilityDistributionPolicy {
     fun allows(context: Context): Boolean = runCatching {
         val host = context.applicationInfo
         if (allowsFlags(host.flags)) return@runCatching true
-        if (host.packageName != "com.unoone.agent" || context.packageName != host.packageName) {
+        if ((host.packageName != "com.unoone.agent" && host.packageName != "com.unoone.agent.beta") ||
+            context.packageName != host.packageName) {
             return@runCatching false
         }
         val component = ComponentName(context, UnoOneAccessibilityService::class.java)

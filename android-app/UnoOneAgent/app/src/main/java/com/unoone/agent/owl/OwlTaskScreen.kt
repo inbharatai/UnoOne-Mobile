@@ -53,7 +53,8 @@ fun OwlTaskScreen(onBack: () -> Unit, model: OwlTaskViewModel = viewModel()) {
         Text("Approved screen tasks", style = MaterialTheme.typography.headlineSmall)
         Text("Experimental. Select the approved screen engine in Models first. Generic chat and browser tasks are unsupported. Only native open/read/find/focus/write/click/select-tab goals have postconditions; unsupported goals need you, never fake completion.")
         Button(onClick = model::practice) { Text("Open Owl practice screen (no capture)") }
-        TextButton(onClick = { pkg = "com.unoone.agent"; instruction = "device: click \"Search\" in com.unoone.agent" }) { Text("Select own app practice goal") }
+        val ownPackage = androidx.compose.ui.platform.LocalContext.current.packageName
+        TextButton(onClick = { pkg = ownPackage; instruction = "device: click \"Search\" in $ownPackage" }) { Text("Select own app practice goal") }
         Text("Choose a currently installed package (no default):")
         apps.forEach { app -> TextButton(onClick = { pkg = app.packageName }) { Text((if (pkg == app.packageName) "Selected: " else "") + app.label + " — " + app.packageName) } }
         Text("Examples: device: open <selected.package> then read screen\ndevice: focus \"Search\" in <selected.package>\ndevice: write \"weather\" into \"Search\" in <selected.package>\ndevice: click \"Search\" in <selected.package>\ndevice: select tab \"Home\" in <selected.package>\ndevice: find \"Exact name\" in <selected.package>\nFind currently requires an exact visible native match. Unknown targets/canvas are excluded.")

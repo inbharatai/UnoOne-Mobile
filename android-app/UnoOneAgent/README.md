@@ -3,7 +3,7 @@
 
 [Public project](../../README.md) · [Public build instructions](BUILDING.md) · [Contribute](../../CONTRIBUTING.md)
 
-This guide describes an earlier complete internal build with separately supplied assets. The public tree omits the pronunciation archive and semantic recall vectors and uses an independent Android bridge. Do not assume feature parity. No signed downloads are available here.
+This guide records an earlier internal release. Use the [current beta guide](../../README.md#1-check-your-phone) for setup. The new package downloads pronunciation data and uses an independent Android vault adapter with basic local recall. The version numbers, test evidence and distribution notes below refer to the earlier build.
 
 ![UnoOne on Android with a spoken answer, a microphone and shortcuts for daily tasks](docs/media/unoone-s1.png)
 

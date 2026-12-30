@@ -45,7 +45,10 @@ android {
 // property, behavior is exactly the fail-closed Linux/macOS-host build.
 val vaultRepo = rootProject.projectDir.resolve("../..").canonicalFile
 val nativeVaultOutput = layout.buildDirectory.dir("generated/vaultJni")
-val prebuiltVaultDir = providers.gradleProperty("unoone.vaultPrebuiltDir").orNull
+// Build the public JNI adapter from the locked source even if a developer has
+// configured an unrelated private binary in their user-level gradle.properties.
+val prebuiltVaultDir = if (providers.gradleProperty("unoone.publicBeta").orNull == "true") null
+    else providers.gradleProperty("unoone.vaultPrebuiltDir").orNull?.takeIf { it.isNotBlank() }
 if (prebuiltVaultDir != null) {
     val dir = rootProject.file(prebuiltVaultDir)
     val so = dir.resolve("arm64-v8a/libunoone_android_vault_jni.so")

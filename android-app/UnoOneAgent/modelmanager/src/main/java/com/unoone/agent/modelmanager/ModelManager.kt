@@ -362,9 +362,8 @@ class ModelManager(
         // Manager is a second boundary: direct callers cannot bypass the worker's Device Check.
         // DOWNLOAD purpose: staging must not be cancelled by a transient memory-estimate dip;
         // the activation lane still full-enforces the load admission with real receipts.
-        val gate = { runCatching {
-            admission.check(descriptor).decisionDownload.let { if (it.allowed) null else it.reason }
-        }.getOrElse { "Device Check unavailable; paused" } }
+        val gate = runCatching { admission.downloadGuard(descriptor) }
+            .getOrElse { return ModelInstaller.InstallResult.Failure("Device Check unavailable; paused") }
         gate()?.let { return ModelInstaller.InstallResult.Failure(it) }
         val result = installer.install(
             descriptor,

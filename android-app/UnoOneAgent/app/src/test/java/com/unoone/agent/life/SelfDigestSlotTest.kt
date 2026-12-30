@@ -51,6 +51,24 @@ class SelfDigestSlotTest {
         org.junit.Assert.assertFalse(SelfDigestWorker.currentSlot(morning, morning, java.time.ZoneId.of("Europe/Paris")))
     }
 
+    @Test fun eachCalendarDayHasTwoLocalSlotsEvenAsUtcOffsetsChange() {
+        for (name in listOf("Asia/Kolkata", "America/New_York", "Europe/Berlin", "Australia/Lord_Howe", "Asia/Kathmandu")) {
+            val location = ZoneId.of(name)
+            val start = java.time.LocalDate.of(2027, 1, 1)
+            var previous = start.atStartOfDay(location).toInstant().toEpochMilli()
+            repeat(365) { offset ->
+                for (hour in listOf(8, 20)) {
+                    val expected = start.plusDays(offset.toLong()).atTime(hour, 0).atZone(location).toInstant().toEpochMilli()
+                    val next = SelfDigestWorker.nextSlot(previous, location)
+                    assertEquals(name, expected, next)
+                    org.junit.Assert.assertTrue(SelfDigestWorker.currentSlot(next, next, location))
+                    org.junit.Assert.assertFalse(SelfDigestWorker.currentSlot(previous, next, location))
+                    previous = next
+                }
+            }
+        }
+    }
+
     @Test fun onlyContentionBeforeOpeningTheDraftCanRetryOnce() {
         val busy = com.unoone.agent.safety.SelfSendLane.BUSY
         org.junit.Assert.assertTrue(SelfDigestWorker.canRetry(busy, false))

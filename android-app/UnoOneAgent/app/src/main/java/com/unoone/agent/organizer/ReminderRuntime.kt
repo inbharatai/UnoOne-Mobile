@@ -92,7 +92,7 @@ object ReminderRuntime {
     internal fun acknowledge(context: Context, text: String) {
         if (!notificationsAllowed(context)) return
         ensureChannel(context)
-        val n = NotificationCompat.Builder(context, CHANNEL).setSmallIcon(R.mipmap.ic_launcher).setContentTitle("UnoOne").setContentText(text)
+        val n = NotificationCompat.Builder(context, CHANNEL).setSmallIcon(R.drawable.ic_unoone_mask).setContentTitle("UnoOne").setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text)).setSilent(true).setTimeoutAfter(15_000).setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setAutoCancel(true)
         context.getSystemService(NotificationManager::class.java).notify("reminder-ack", 0, n.build())
     }
@@ -185,7 +185,7 @@ object ReminderRuntime {
         ensureChannel(context)
         val unoOne = androidx.core.app.Person.Builder().setName("UnoOne").setImportant(true).build()
         val notification = NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_unoone_mask)
             .setContentTitle("Reminder")
             .setContentText(row.title)
             // Shown the way a message from a person is: UnoOne tells you, and you can answer right there.

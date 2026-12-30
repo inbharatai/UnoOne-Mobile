@@ -153,7 +153,14 @@ class LanguagePacksViewModel(context: Context) : ViewModel() {
 
     fun install(packId: String) = operate(packId) {
         val result = manager.install(packId) { modelId, percent, text ->
-            _progress.value = LanguagePackProgress(packId, modelId, percent, text)
+            val part = when (modelId) {
+                "sherpa-asr-indic" -> "Multilingual speech recognition"
+                "sherpa-asr-en" -> "English speech recognition"
+                "sherpa-tts-en" -> if (text.endsWith(".zip")) "Pronunciation dictionary" else "English voice"
+                else -> "Offline speech"
+            }
+            val status = if (percent < 100) "$part · $percent%" else "Checking and preparing files…"
+            _progress.value = LanguagePackProgress(packId, modelId, percent, status)
         }
         _message.value = when (result) {
             is LanguagePackOperationResult.Staged -> result.message
@@ -168,9 +175,10 @@ class LanguagePacksViewModel(context: Context) : ViewModel() {
             require(VoiceLanguage.isSupported(runtimeCode))
             val shared = (appContext as? com.unoone.agent.UnoOneApplication)?.sharedVoiceModule
                 ?: error("Voice runtime unavailable")
+            _progress.value = LanguagePackProgress(packId, "", 100, "Testing speech recognition and playback…")
             val (stt, tts) = shared.reinitForLanguage("", runtimeCode, activateStaged = true)
             _message.value = if (voiceLanguageActivationSucceeded(stt, tts))
-                "${pack.displayName} installed and activated after native speech smoke."
+                "${pack.displayName} is ready for offline conversations."
             else "${pack.displayName} speech not ready: ${(tts as? Result.Error)?.message.orEmpty()}. Files retained; review runtime status before retrying."
         }
     }
@@ -198,7 +206,7 @@ class LanguagePacksViewModel(context: Context) : ViewModel() {
         // Staged is NOT installed. The shared native owner verifies and smokes exact staged roots.
         val (stt, tts) = sharedVoice.reinitForLanguage("", runtimeCode, activateStaged = true)
         _message.value = if (voiceLanguageActivationSucceeded(stt, tts))
-            "${pack.displayName} activated after native speech smoke."
+            "${pack.displayName} is ready for offline conversations."
         else "Offline activation failed; files retained. ${(tts as? Result.Error)?.message.orEmpty()}"
     }
 

@@ -140,8 +140,21 @@ class ModelInstallerTest {
         val part = File(partial(d), "model.bin.part").apply { writeText("oversized content") }
         assertTrue(run(d) is ModelInstaller.InstallResult.Failure); assertFalse(part.exists())
         part.writeText("part")
-        assertTrue(run(d, cancel = { true }) is ModelInstaller.InstallResult.Failure)
+        assertTrue((run(d, cancel = { true }) as ModelInstaller.InstallResult.Failure).interrupted)
         assertEquals("part", part.readText())
+    }
+    @Test fun permanentHttpFailureStopsWhileTemporaryErrorsCanResume() {
+        for (status in listOf(403, 404, 429, 503)) {
+            val server = MiniHttpServer(byteArrayOf(), false, status = status).apply { start() }
+            try {
+                val d = descriptor(ModelFile("model.bin", server.url("bad"), "0".repeat(64), 100))
+                val failure = run(d) as ModelInstaller.InstallResult.Failure
+                assertTrue(failure.reason.contains("HTTP $status"))
+                assertEquals(status == 429 || status == 503, failure.retryable)
+                assertFalse(failure.interrupted)
+                assertNull(store.active("m"))
+            } finally { server.stop() }
+        }
     }
     @Test fun connectionFailureRetryableWrongSizeOrHashCannotSeal() {
         val port = ServerSocket(0).use { it.localPort }
@@ -226,7 +239,8 @@ class ModelInstallerTest {
     private class MiniHttpServer(
         private val body: ByteArray,
         private val supportRange: Boolean,
-        private val contentRangeStartDelta: Int = 0
+        private val contentRangeStartDelta: Int = 0,
+        private val status: Int = 200
     ) {
         private val server = ServerSocket(0)
         private val thread = Thread { runServer() }
@@ -262,7 +276,8 @@ class ModelInstallerTest {
             }
             val range = headers["range"]
             val out: OutputStream = socket.getOutputStream()
-            if (supportRange && range != null && range.startsWith("bytes=")) {
+            if (status != 200) writeResponse(out, "$status Test", body, extra = "")
+            else if (supportRange && range != null && range.startsWith("bytes=")) {
                 val from = range.removePrefix("bytes=").substringBefore('-').toInt()
                 if (from in 0 until body.size) {
                     val slice = body.copyOfRange(from, body.size)

@@ -19,7 +19,7 @@ A visible fork notice can be as simple as this.
 - A standalone Android JNI bridge uses the RustCrypto Argon2 library. The wider vault workspace, its original adapter and external interop fixtures are absent.
 - Gradle builds only the public adapter. Kotlin integration tests distinguish optional fixtures from the checks a contributor can run on a clean clone. Personal examples in a small number of tests and comments have been replaced with synthetic names.
 - The wrapper JAR matches Gradle 8.11.1. The Gradle distribution checksum is pinned. The launcher uses the purple eye O from the [UnoOne wordmark](brand/README.md).
-- The source tree excludes the beta's optional recall vector file and pronunciation archive. A bounded English synonym lookup handles some phrasing changes without the optional vector table. The original private release verifier continues to require the release assets.
+- The source tree excludes the optional recall vector file and pronunciation archive. English voice setup downloads the pronunciation dictionary separately from Sherpa. A bounded English synonym lookup handles some phrasing changes without the optional vector table. The original private release verifier continues to require the release assets.
 - The root guides, repository checks, issue forms and artwork support this public edition. Media under the Android directory documents an earlier beta.
 
 Do not assume a public source checkout is authorized for app-store upload. See [the contribution guide](CONTRIBUTING.md) for ways to share a change.

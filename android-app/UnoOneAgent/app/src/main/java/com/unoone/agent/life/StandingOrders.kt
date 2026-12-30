@@ -192,7 +192,7 @@ class StandingOrders(context: Context,
                 }
                 val locked = (context.getSystemService(Context.KEYGUARD_SERVICE) as? android.app.KeyguardManager)?.isKeyguardLocked == true
                 val onLockScreen = NotificationCompat.Builder(context, CHANNEL)
-                    .setSmallIcon(R.mipmap.ic_launcher)
+                    .setSmallIcon(R.drawable.ic_unoone_mask)
                     .setContentTitle("UnoOne")
                     .setContentText("A standing order has an answer.")
                     .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -201,7 +201,7 @@ class StandingOrders(context: Context,
                     .apply { if (open != null) setContentIntent(open) }
                     .build()
                 val notification = NotificationCompat.Builder(context, CHANNEL)
-                    .setSmallIcon(R.mipmap.ic_launcher)
+                    .setSmallIcon(R.drawable.ic_unoone_mask)
                     .setContentTitle(if (worked) task.title else "Not answered: ${task.title}")
                     .setContentText(text.lineSequence().firstOrNull().orEmpty())
                     .setStyle(NotificationCompat.BigTextStyle().bigText(text))

@@ -26,7 +26,6 @@ data class BrainSelfTestResult(
     val loaded: Boolean,
     val backend: String,
     val loadError: String,
-    val proposedTool: String?,
     val toolAccepted: Boolean,
     val probes: List<BrainSelfTestProbe> = emptyList(),
     val elapsedMs: Long,
@@ -39,9 +38,8 @@ data class BrainSelfTestResult(
  * probes through the model-only path. Nothing is executed — this never performs a phone action (no safety gate, no
  * permissions, no [com.unoone.agent.execution.ActionExecutor]).
  *
- * The probe command is deliberately chosen to bypass [com.unoone.agent.localbrain.RuleBasedParser]
- * (no note/search/open/calendar/screen keyword) so it exercises the LLM path, verifying the model
- * loads AND produces an accepted tool call on this device — the literal device-verification gate.
+ * The probes bypass the rule parser. Summary and app opening require native proposals.
+ * A draft without a recipient also exercises the planner's speech-only clarification route.
  *
  * If a different brain was active before the test, it is reloaded afterward so the user's active
  * brain is not silently switched (a best-effort restore; if it fails the tested brain stays loaded).
@@ -57,7 +55,7 @@ class BrainSelfTest(
             return BrainSelfTestResult(
                 spec.manifestId, spec.displayName,
                 installed = false, loaded = false, backend = "", loadError = "",
-                proposedTool = null, toolAccepted = false, probes = emptyList(), elapsedMs = 0,
+                toolAccepted = false, probes = emptyList(), elapsedMs = 0,
                 message = "${spec.displayName} is not installed. Install it first, then run the self-test."
             )
         }
@@ -72,7 +70,7 @@ class BrainSelfTest(
             return BrainSelfTestResult(
                 spec.manifestId, spec.displayName,
                 installed = true, loaded = false, backend = "", loadError = err,
-                proposedTool = null, toolAccepted = false, probes = emptyList(), elapsedMs = loadMs,
+                toolAccepted = false, probes = emptyList(), elapsedMs = loadMs,
                 message = "${spec.displayName} failed to load: $err"
             )
         }
@@ -91,7 +89,6 @@ class BrainSelfTest(
                     (result as? Result.Error)?.message ?: "wrong tool or arguments"
             )
         }
-        val proposedTool = probeResults.firstOrNull()?.actualTool
         val toolAccepted = backend.isNotBlank() &&
             orchestrator.loadedBrainProfile()?.manifestId == spec.manifestId &&
             probeResults.all { it.passed }
@@ -109,7 +106,7 @@ class BrainSelfTest(
         return BrainSelfTestResult(
             spec.manifestId, spec.displayName,
             installed = true, loaded = true, backend = backend, loadError = "",
-            proposedTool = proposedTool, toolAccepted = toolAccepted, probes = probeResults, elapsedMs = totalMs,
+            toolAccepted = toolAccepted, probes = probeResults, elapsedMs = totalMs,
             message = "${spec.displayName} loaded on $backend in ${loadMs}ms; $probeMsg."
         )
     }

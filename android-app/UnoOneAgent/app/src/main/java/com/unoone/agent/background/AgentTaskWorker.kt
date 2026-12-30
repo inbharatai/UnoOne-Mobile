@@ -103,7 +103,7 @@ class AgentTaskWorker(
 
     private fun postFallbackStopNotification() {
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_unoone_mask)
             .setContentTitle("UnoOne running your scheduled task")
             .addAction(0, "Stop", TaskStopReceiver.pendingIntent(applicationContext))
             .build()
@@ -125,7 +125,7 @@ class AgentTaskWorker(
             "Scheduled task notification channel is disabled"
         }
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_unoone_mask)
             .setContentTitle("UnoOne running your scheduled task")
             .setOngoing(true)
             .addAction(0, "Stop", TaskStopReceiver.pendingIntent(applicationContext))

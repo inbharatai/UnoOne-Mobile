@@ -73,8 +73,8 @@ fun UnoEyeAgentStateView(
         val h = size.height
         val cx = w / 2f
         val cy = h / 2f
-        val ovalW = w * 0.62f
-        val ovalH = h * (if (mood == UnoEyeMood.LISTENING) 0.58f else 0.66f) * breathing
+        val ovalW = w * 0.56f
+        val ovalH = h * 0.786f * breathing
         val topLeft = Offset(cx - ovalW / 2f, cy - ovalH / 2f)
 
         when (mood) {
@@ -111,8 +111,7 @@ fun UnoEyeAgentStateView(
         // The vertical oval itself — always the identity.
         drawOval(
             color = backgroundColor,
-            topLeft = topLeft, size = Size(ovalW, ovalH),
-            style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
+            topLeft = topLeft, size = Size(ovalW, ovalH)
         )
         // The pupil: open when awake, a calm line when asleep.
         if (mood == UnoEyeMood.ASLEEP) {
@@ -124,9 +123,14 @@ fun UnoEyeAgentStateView(
             )
         } else {
             drawOval(
-                color = eyeColor,
-                topLeft = Offset(cx - ovalW * 0.26f, cy - ovalH * 0.30f),
-                size = Size(ovalW * 0.52f, ovalH * 0.60f)
+                color = Color(0xFF8B5CF6),
+                topLeft = Offset(cx - ovalW * 0.336f, cy - ovalH * 0.195f),
+                size = Size(ovalW * 0.361f, ovalH * 0.407f)
+            )
+            drawOval(
+                color = Color(0xFFEAE3FF),
+                topLeft = Offset(cx - ovalW * 0.239f, cy - ovalH * 0.104f),
+                size = Size(ovalW * 0.057f, ovalH * 0.071f)
             )
         }
     }

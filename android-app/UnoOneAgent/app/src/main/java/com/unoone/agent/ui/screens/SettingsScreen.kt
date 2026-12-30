@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -97,6 +98,7 @@ fun SettingsScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .safeDrawingPadding()
             .padding(16.dp)
             .verticalScroll(rememberScrollState())
     ) {
@@ -114,7 +116,7 @@ fun SettingsScreen(
             )
             Text(
                 if (isAgentEnabled) {
-                    "Local microphone, speech, model inference and approved automation are available."
+                    "Local chat and voice depend on installed models and permissions. You can pause UnoOne here."
                 } else {
                     "Privacy confirmed: microphone, speech recognition, TTS, model inference, accessibility actions, browser automation and network activity are inactive."
                 },
@@ -132,7 +134,9 @@ fun SettingsScreen(
         }
 
         Text(
-            "Screen reading for user-directed use stays available.",
+            if (com.unoone.agent.distribution.DistributionPolicy.allowsDeviceAutomation(context))
+                "Screen actions need Android Accessibility. You can revoke access in Android Settings."
+            else "This version can prepare drafts. You review and send them in the destination app.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
             modifier = Modifier.padding(top = 8.dp)
@@ -216,7 +220,7 @@ fun SettingsScreen(
                 })
             }
             Text(
-                "When on, everyday actions (opens, screen reading, calendar, share, click, camera) run without asking — replies and receipts still say exactly what happened. Payments, installs, deletions, exports and system control still confirm.",
+                "Allow supported everyday actions to run without asking each time. Android permissions and safety checks still apply.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                 modifier = Modifier.padding(top = 4.dp)
@@ -224,44 +228,116 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(12.dp))
             HorizontalDivider()
             Spacer(modifier = Modifier.height(12.dp))
-            // 2026-12-12 owner directive: self-updates to MY OWN WhatsApp send on their own
-            // (Message-yourself chat), once the number is set here. Exact-draft-text verified.
             val selfSupported = remember(autonomyContext) { com.unoone.agent.distribution.DistributionPolicy.allowsDeviceAutomation(autonomyContext) }
-            var selfNumber by remember { androidx.compose.runtime.mutableStateOf(
-                com.unoone.agent.safety.OwnerAutonomy.selfNumber(autonomyContext)) }
-            var selfEnabled by remember { androidx.compose.runtime.mutableStateOf(
-                com.unoone.agent.safety.OwnerAutonomy.selfUpdatesEnabled(autonomyContext)) }
-            var dueEnabled by remember(autonomyContext) { mutableStateOf(
-                com.unoone.agent.safety.OwnerAutonomy.dueConsent(autonomyContext) != null) }
-            OutlinedTextField(
-                value = selfNumber,
-                onValueChange = {
-                    selfNumber = it
-                    if (selfEnabled) com.unoone.agent.safety.OwnerAutonomy.setSelfUpdatesEnabled(autonomyContext, false)
-                    selfEnabled = false
-                    dueEnabled = false
-                    if (it.isBlank()) com.unoone.agent.safety.OwnerAutonomy.setSelfNumber(autonomyContext, "")
-                },
-                label = { Text("My WhatsApp number (for self-updates)") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("Auto-send my updates to myself", modifier = Modifier.weight(1f))
-                Switch(checked = selfSupported && selfEnabled,
-                    enabled = selfSupported && com.unoone.agent.accessibilitycontrol.SelfRecipient.normalize(selfNumber) != null,
-                    onCheckedChange = {
-                    if (it) com.unoone.agent.safety.OwnerAutonomy.setSelfNumber(autonomyContext, selfNumber)
-                    com.unoone.agent.safety.OwnerAutonomy.setSelfUpdatesEnabled(autonomyContext, it)
-                    selfEnabled = com.unoone.agent.safety.OwnerAutonomy.selfUpdatesEnabled(autonomyContext)
-                    if (!selfEnabled) dueEnabled = false
-                })
-            }
             if (selfSupported) {
+                var selfNumber by remember { androidx.compose.runtime.mutableStateOf(
+                    com.unoone.agent.safety.OwnerAutonomy.selfNumber(autonomyContext)) }
+                var selfEnabled by remember { androidx.compose.runtime.mutableStateOf(
+                    com.unoone.agent.safety.OwnerAutonomy.selfUpdatesEnabled(autonomyContext)) }
+                var dueEnabled by remember(autonomyContext) { mutableStateOf(
+                    com.unoone.agent.safety.OwnerAutonomy.dueConsent(autonomyContext) != null) }
+                val connected by androidx.compose.runtime.produceState(false, autonomyContext) {
+                    while (true) {
+                        value = com.unoone.agent.accessibilitycontrol.UnoOneAccessibilityService.isEnabled()
+                        kotlinx.coroutines.delay(1500)
+                    }
+                }
+                val valid = com.unoone.agent.accessibilitycontrol.SelfRecipient.normalize(selfNumber) != null
+                Text("WhatsApp · Message yourself", style = MaterialTheme.typography.titleMedium)
+                Text(com.unoone.agent.life.SelfDigestWorker.SETUP_TEXT, style = MaterialTheme.typography.bodySmall)
+                Text(if (connected) "Accessibility connected. Delivery still requires a matching self-chat."
+                    else "Accessibility is disconnected. It lets UnoOne read screen content and operate other apps. Enable it only if you want this access.",
+                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
+                if (!connected) {
+                    TextButton(onClick = {
+                        runCatching { autonomyContext.startActivity(com.unoone.agent.PermissionManager.getAccessibilitySettingsIntent()) }
+                            .onFailure { android.widget.Toast.makeText(autonomyContext, "Open Android Settings → Accessibility.", android.widget.Toast.LENGTH_LONG).show() }
+                    }) { Text("Review Android Accessibility") }
+                }
+                OutlinedTextField(
+                    value = selfNumber,
+                    onValueChange = {
+                        selfNumber = it
+                        if (selfEnabled) com.unoone.agent.safety.OwnerAutonomy.setSelfUpdatesEnabled(autonomyContext, false)
+                        selfEnabled = false
+                        dueEnabled = false
+                        if (it.isBlank()) com.unoone.agent.safety.OwnerAutonomy.setSelfNumber(autonomyContext, "")
+                    },
+                    label = { Text("My WhatsApp number") },
+                    isError = selfNumber.isNotBlank() && !valid,
+                    supportingText = { Text(if (valid) "Check that this is your own WhatsApp number."
+                        else "Include your country code and 10–15 digits in total.") },
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Phone),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Auto-send my updates to myself", modifier = Modifier.weight(1f))
+                    Switch(checked = selfEnabled,
+                        enabled = selfEnabled || valid,
+                        onCheckedChange = { approved ->
+                            if (approved) com.unoone.agent.safety.OwnerAutonomy.setSelfNumber(autonomyContext, selfNumber)
+                            com.unoone.agent.safety.OwnerAutonomy.setSelfUpdatesEnabled(autonomyContext, approved)
+                            selfEnabled = com.unoone.agent.safety.OwnerAutonomy.selfUpdatesEnabled(autonomyContext)
+                            if (!selfEnabled) dueEnabled = false
+                        })
+                }
+                if (selfEnabled && !connected) {
+                    Text("Preference saved. Delivery is paused until Accessibility connects.",
+                        style = MaterialTheme.typography.bodySmall)
+                }
+                val testScope = androidx.compose.runtime.rememberCoroutineScope()
+                var confirmTest by remember(selfNumber, selfEnabled) { mutableStateOf(false) }
+                var testBusy by remember { mutableStateOf(false) }
+                var testStatus by remember(selfNumber) { mutableStateOf<String?>(null) }
+                val offlineOnly = com.unoone.agent.privacy.OfflineOnly.isOn(autonomyContext)
+                if (offlineOnly) Text("Offline only is on. WhatsApp delivery is paused.", style = MaterialTheme.typography.bodySmall)
+                if (selfEnabled) {
+                    TextButton(enabled = connected && !offlineOnly && !testBusy && valid,
+                        onClick = { confirmTest = true }) {
+                        Text(if (testBusy) "Verifying self-chat…" else "Test my WhatsApp setup")
+                    }
+                    testStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                }
+                if (confirmTest && selfEnabled && valid) {
+                    val number = com.unoone.agent.accessibilitycontrol.SelfRecipient.normalize(selfNumber).orEmpty()
+                    val message = "UnoOne beta self-test"
+                    androidx.compose.material3.AlertDialog(
+                        onDismissRequest = { confirmTest = false },
+                        title = { Text("Send one test to yourself?") },
+                        text = { Text("Open WhatsApp for the number ending in " + number.takeLast(4) +
+                            " and send “" + message + "” once. Leave WhatsApp open and wait five seconds. UnoOne checks Message yourself and the exact draft, then presses Send for you.") },
+                        confirmButton = {
+                            TextButton(enabled = connected && !testBusy && !offlineOnly, onClick = {
+                                confirmTest = false
+                                if (!testBusy) {
+                                    testBusy = true
+                                    testStatus = null
+                                    val app = autonomyContext.applicationContext
+                                    testScope.launch {
+                                        try {
+                                            val result = com.unoone.agent.safety.SelfSendLane.send(app,
+                                                com.unoone.agent.phonecontrol.PhoneControl(app), number, message)
+                                            testStatus = when (result) {
+                                                is com.unoone.agent.core.model.Result.Success -> result.data
+                                                is com.unoone.agent.core.model.Result.Error -> result.message
+                                            }
+                                        } catch (cancel: kotlinx.coroutines.CancellationException) {
+                                            throw cancel
+                                        } catch (_: Exception) {
+                                            testStatus = "Could not verify the result. Check WhatsApp before retrying."
+                                        } finally { testBusy = false }
+                                    }
+                                }
+                            }) { Text("Send one test") }
+                        },
+                        dismissButton = { TextButton(onClick = { confirmTest = false }) { Text("Cancel") } }
+                    )
+                }
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Text(com.unoone.agent.life.DueReminderWorker.LABEL, Modifier.weight(1f))
@@ -273,9 +349,8 @@ fun SettingsScreen(
                 }
                 Text(com.unoone.agent.life.DueReminderWorker.DISCLOSURE, style = MaterialTheme.typography.bodySmall)
             }
-            Text(
-                if (!selfSupported) "This build supports manual WhatsApp drafts only."
-                else com.unoone.agent.life.SelfDigestWorker.SETUP_TEXT,
+            if (!selfSupported) Text(
+                "WhatsApp uses manual drafts. For automatic reminders, open Reminders and turn on notifications.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                 modifier = Modifier.padding(top = 4.dp)

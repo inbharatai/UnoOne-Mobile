@@ -76,6 +76,15 @@ The remaining six JVM suites can be run separately.
   :storage:testDebugUnitTest :vault:testDebugUnitTest
 ```
 
-## Before any distribution
+## Verify a signed beta
 
-These instructions cover developer builds. They do not authorize binary redistribution. The existing beta verifier expects internal release resources. Keep keystores and signing properties out of the tree. The release configuration can fall back to debug signing without a configured key. Verify any release with an independent certificate record and the [physical-device checklist](docs/BETA.md).
+Release maintainers use a separate package, `com.unoone.agent.beta`, with its own app data. This configuration requires the maintainer’s local signing settings, builds the public JNI adapter and includes an optional, user-enabled Accessibility service. The restricted release target is separate. Keep signing files outside the repository. Debug signing is disabled for release builds.
+
+```bash
+./gradlew --no-parallel --max-workers=2 -Punoone.publicBeta=true :app:assembleAccessibilityRelease
+export PATH="$ANDROID_HOME/build-tools/35.0.0:$PATH"
+python3 scripts/verify_beta.py app/build/outputs/apk/accessibilityRelease/app-accessibilityRelease.apk \
+  --variant public-beta --certificate "$TRUSTED_SIGNER_SHA256"
+```
+
+The verifier checks for the SmartDeploy, offline voice, Gmail and WhatsApp entry points in the compiled APK. These checks can detect a missing control. They cannot verify delivery or account access. Use a certificate fingerprint obtained independently of the APK. Before publishing, run the [physical-device checklist](docs/BETA.md) on the exact verified file. Retain all third-party notices. Testing a local build does not grant redistribution rights.

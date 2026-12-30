@@ -26,7 +26,13 @@ class DistributionPolicyTest {
         } finally { AgentRuntimeGate.setEnabled(before) }
     }
     @Test fun labelsDoNotClaimApprovalOrAppFunctionsAvailability() {
-        assertTrue(DistributionPolicy.label.contains("not Google Play approved"))
+        if (DistributionBuild.DEVELOPMENT) {
+            assertEquals("Optional Accessibility controls · Android permission required · no Google Play approval",
+                DistributionPolicy.label)
+        } else {
+            assertTrue(DistributionPolicy.label.contains("not Google Play approved"))
+            assertTrue(DistributionPolicy.label.contains("automation and Owl planning are unavailable"))
+        }
         assertTrue(DistributionPolicy.APP_FUNCTIONS_STATUS.contains("not integrated"))
         assertTrue(DistributionPolicy.APP_FUNCTIONS_STATUS.contains("permission-gated"))
     }

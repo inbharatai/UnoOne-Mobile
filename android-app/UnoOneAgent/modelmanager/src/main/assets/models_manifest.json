@@ -173,11 +173,10 @@
         },
         {
           "name": "espeak-ng-data.zip",
-          "url": "",
-          "sha256": "289db3099d0b8d074d00578c277220410b0d89880481338f538c0d1bbdea673d",
-          "sizeBytes": 9014002,
+          "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/espeak-ng-data.zip",
+          "sha256": "bc4525eafe31b4e3f5e43aea495f3169e97dd2544f1bbfe95514ce8a61baee39",
+          "sizeBytes": 9037020,
           "archive": true,
-          "asset": "espeak-ng-data.zip",
           "extractsTo": "espeak-ng-data",
           "expansionLimitBytes": 17991651
         }
