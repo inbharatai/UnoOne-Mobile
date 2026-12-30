@@ -1,6 +1,6 @@
 # UnoOne video transcripts
 
-[Back to the README](../README.md) · [Open the offline player](watch.html)
+[Back to the README](../README.md) · [Open the offline player](watch.html) · [हिंदी गाइड (पहला टूर)](GUIDES.hi.md)
 
 All three MP4s are silent. Each chapter in the first two videos lasts six seconds. The text below includes the instructions shown on screen.
 
