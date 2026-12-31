@@ -1,17 +1,35 @@
 # UnoOne Mobile · Signed beta device checklist
 
-**0.13.0-beta.1 · Build 21 · Android 9+ · ARM64**
+**0.13.0-beta.2 · Build 22 · Android 9+ · ARM64**
 
 Use the same signed APK for everyone. Its package is `com.unoone.agent.beta`. A second installation or a private unlock code is unnecessary. Each person chooses which Android permissions and accounts to connect. The [setup guide](../../../README.md#1-check-your-phone) and [test record](../../../TESTING.md) cover the current package.
 
 ## First ten minutes
 
 1. Check the download against the release checksum. Open **UnoOne Mobile** with the purple eye O. Record the Android version, available storage and RAM.
-2. On unmetered Wi-Fi choose **Automatic model setup**. Watch the 2.59 GB Gemma 4 E2B transfer in **Model status**. Confirm that a local response works. If the model is installed but idle, load it there and review the phone’s battery settings.
+2. On unmetered Wi-Fi choose **Automatic model setup**. Watch the 2.59 GB Gemma 4 E2B transfer in **Model status**. Confirm that a local response works. If the model is installed but idle, load it there once.
 3. Save a harmless fact, start a new chat and ask for it again. Set a two-minute reminder and check for the notification after leaving the app.
 4. For offline speech, install the voice pack and listen to a long reply. In private, check that **Auto-speak** starts on unless previously disabled. Type a new question. Test **Stop reading** and verify that opening an old chat stays silent. Turn **Auto-speak** off, type a new question and test **Read last reply** manually. Choose your preferred setting before leaving. For mail, open **Mail accounts** and use **Connect and test** only with a test account you control. Keep credentials out of reports.
 5. Leave **Auto-send my updates to myself** off and confirm local alerts work. To test WhatsApp, review Android Accessibility first. It can read visible screens and operate other apps. Use your own number with country code. The switch can save your choice while disconnected. Delivery requires a connection and an unlocked screen.
 6. After opting in, **Test my WhatsApp setup** shows the last four digits and asks for confirmation. Confirm only for your own number. Check **Message yourself** for the single test. If the result is uncertain, inspect the chat before doing anything else. Separately opt into due titles if desired. Turning off daily updates must revoke both choices.
+
+## Test model startup
+
+Use a test phone without active automations. After an update or a force stop, check **Android Settings → Accessibility → Downloaded apps → UnoOne Mobile** if you use WhatsApp automation. Android can turn the service off. Review screen access before reconnecting.
+
+Load E2B successfully and leave it selected. With the phone unlocked, stop UnoOne in Android app settings and reopen it twice, waiting for readiness each time. Leave battery optimization on. Check that E2B returns without a download or a tap on Load. Android can still reclaim memory. A locked phone, an interrupted start or low memory can defer loading. Use **Model status** to recover. Record each result separately from any phone reboot.
+
+### Try GUI-Owl on your phone
+
+GUI-Owl 1.5 4B is an optional experiment for screen tasks. We welcome community results, especially on phones with limited memory. You can use E2B without installing it.
+
+1. Record your Android version, RAM and build number. Start with E2B ready. Use Wi-Fi and allow space for two files totaling about 2.95 GB plus working space.
+2. Open **Model status → Planning profile** and select **GUI-Owl**. Review the download. Check that both files verify. If staged, choose **Verify & activate**. If memory is insufficient, record the warning and return to E2B.
+3. Check **Resident brain** before testing. Use a test device or a screen with fictional content. Accessibility can read screens and control apps. Review permissions individually. Skip device control if you are uncomfortable granting access.
+4. Try a harmless request such as “Open Calculator”. Record what you asked, what appeared and whether you needed to intervene. Stop on any unexpected action. Avoid personal messages, accounts and purchases.
+5. Select **Gemma 4 E2B** again. Check **Resident brain** and try a local question. Remove any temporary permissions you granted for testing.
+
+[Report a result or bug](https://github.com/inbharatai/UnoOne-Mobile/issues/new/choose) with the build, phone model, Android version, free memory if known and the first step that differed. Leave out identifiers, screenshots of personal data and raw logs.
 
 ## Microphone checks
 

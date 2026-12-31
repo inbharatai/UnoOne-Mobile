@@ -9,7 +9,7 @@ The signed APKs use arm64-v8a and require Android 9 or newer. Gemma 4 E2B has an
 
 1. Connect to unmetered Wi-Fi. On Home, choose **Automatic model setup** when offered. A separate prompt asks before a metered transfer.
 2. Leave UnoOne open while it checks the file and starts the model. Open **Model status** to inspect a pause. Choose **Finish setup** if a completed download still needs verification. After an interruption, setup can reuse partial data when the server supports resuming.
-3. On phones that restrict background work, use **Review battery use** to allow automatic startup. This can increase power use. If Android restricts the app, you can open **Model status** and load the installed model manually.
+3. Keep **Gemma 4 E2B** selected. Once it has loaded and passed its check on this phone, reopen UnoOne with the screen unlocked. Even with battery optimization on, UnoOne can reload E2B from storage if enough memory is free. Leave the app open until the model is ready. If startup was interrupted or this is your first load, open **Model status** and load E2B manually once. **Review battery use** is optional and can increase power use. Android can still reclaim memory.
 4. Open **Settings → Appearance & voice → Manage offline languages** to review verification. Reopen the app on an unmetered connection after automatic voice setup pauses. Keep existing app data intact.
 
 ## Brain
@@ -21,7 +21,7 @@ The signed APKs use arm64-v8a and require Android 9 or newer. Gemma 4 E2B has an
 
 Open **Model status → Planning profile**. Choose GUI-Owl for experimental screen tasks, review its download and verify both files. Use **Verify & activate** if the bundle is staged. Startup needs enough free memory for both inference and image processing. Choose Gemma 4 E2B again for chat and drafting.
 
-One profile runs at a time. Switching preserves installed files. Android Beta 1 uses a pinned catalog. Import a compatible GGUF in [UnoOne Power for Windows](https://github.com/inbharatai/UnoOne-Power) if you want another model. The packs below change speech support only.
+One profile runs at a time. Switching preserves installed files. Android Beta 2 uses a pinned catalog. Import a compatible GGUF in [UnoOne Power for Windows](https://github.com/inbharatai/UnoOne-Power) if you want another model. The packs below change speech support only.
 
 ## Speech packs (sherpa-onnx)
 

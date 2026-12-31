@@ -1,13 +1,13 @@
 # UnoOne Mobile verification
 
-## Android 0.13.0 beta 1
+## Android 0.13.0 beta 2
 
-**Build 21 · Signed Android beta.** The APK verifier checked the trusted signing certificate, package ID, version, release settings, feature markers, E2B manifest and alignment of 21 ARM64 libraries. The phone ran the same APK as the release. The results below identify the builds tested.
+**Build 22 · Signed Android beta.** The APK verifier checked the trusted signing certificate, package ID, version, release settings, feature markers, E2B manifest and alignment of 21 ARM64 libraries. The phone ran the same APK as the release. The results below identify the builds tested.
 
 | Package check | Signed release file |
 | --- | --- |
-| APK | `UnoOne-Mobile-0.13.0-beta.1-arm64.apk` · 97,460,659 bytes |
-| SHA-256 | `5056afc4694901b343b8e57a0d42f8984afaaf1da0c8c4e989467a85c548eb37` |
+| APK | `UnoOne-Mobile-0.13.0-beta.2-arm64.apk` · 97,460,663 bytes |
+| SHA-256 | `9de3f226b893e8ac0fe56df64db6cdea52f9ebe06ce0904d60d0cddd6f543cd6` |
 | Signing certificate SHA-256 | `93d80402f26520aba2527e69a1e1c706e10bdc02c560be87028275e1935e38cd` |
 
 The device run used one Xiaomi 14 with Android API 36, an ARM64 OS and unmetered Wi-Fi. It does not establish compatibility on lower-memory phones, other manufacturers or other Android releases.
@@ -83,14 +83,23 @@ A disposable Android API 36 emulator ran in airplane mode with no accounts, no m
 3. Typed “who is lachit barphukan” in another new chat. The reply used the Wikipedia article for **Lachit Borphukan**, displayed the source URL and showed **Speaking**. This was a typed lookup, not a new accent test.
 4. Additional automated tests cover interrupted first launch, transient feed failures, headline counts, name recognition and lookup responses. No further WhatsApp message was sent.
 
-**Limits.** A live locked-to-unlocked morning delivery on the new beta has not been observed. The tester’s evening report covers an earlier installation. Gmail sign-in and Calendar access were not reverified on the public APK. For critical events, use an independent alarm.
+**Build 22 · 31 December 2026**
+
+1. Build 22 installed over Build 21 and matched the signed APK. With battery optimization on, the existing E2B model and voice became ready automatically on both cold app starts. The update kept one installed beta package and the selected model. The initial launch after installation was warm and showed **Model loaded**.
+2. The tester then stopped only the beta and reopened it twice. Android reported **COLD** each time with a new process. Both times, Home reached **Offline model + voice ready** with no manual Load or new setup. The Android battery exemption remained off. This tests opening the app on an unlocked screen. A phone reboot and unattended background loading are separate cases.
+3. Android showed Accessibility off after the update and restart sequence. After an update or a force stop, check **Android Settings → Accessibility → Downloaded apps → UnoOne Mobile** if you use WhatsApp automation. Android can turn the service off. Review screen access before reconnecting. The owner re-enabled the service. Android then reported it enabled and connected, with the summary job still queued.
+4. Six new policy tests exercise verified reuse, missing evidence, foreground and screen checks, isolation of GUI-Owl, the existing battery exemption and protection against repeated interrupted starts.
+
+**Integration evidence.** The phone owner reports testing WhatsApp retry, Gmail sign-in and Calendar. These are first-hand tester reports from the beta program. The Build 22 restart test did not access the accounts, send messages or time a new scheduled delivery. The earlier missed morning summary remains part of the record. For critical events, use an independent alarm.
+
+**Community testing.** [Try GUI-Owl with a non-sensitive screen](https://github.com/inbharatai/UnoOne-Mobile/wiki/Testing-GUI-Owl). The 4B profile is experimental. Only the E2B restart was exercised on this phone.
 
 During the earlier signed-device run, the model answered a fresh local description request after activation. It returned six words for a five-word prompt. The self-test reported a verified Send action and WhatsApp displayed the matching message as Read. A duplicate request was refused. Android scheduled the next morning worker. A queued job alone cannot establish delivery.
 
 | Local automated checks | Passed | Skipped | Failed |
 | --- | ---: | ---: | ---: |
-| Debug JVM, 11 modules | 2,408 | 14 | 0 |
-| Accessibility release app JVM | 1,352 | 2 | 0 |
+| Debug JVM, 11 modules | 2,414 | 14 | 0 |
+| Accessibility release app JVM | 1,358 | 2 | 0 |
 
 The suites overlap. Two tests in each suite need the optional private recall table. The public build excludes that table and tests its fallback. Twelve other debug tests depend on external vault interoperability fixtures that were unavailable.
 

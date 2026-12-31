@@ -38,7 +38,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -617,10 +616,59 @@ class UnoOneApplication : Application(), AgentRuntimeController {
 
     private var pendingCriticalUnload: kotlinx.coroutines.Job? = null
 
+    @Volatile private var modelWindow: Any? = null
+
+    internal fun modelWindowResumed(token: Any) {
+        modelWindow = token
+        reloadLlmIfUnloaded()
+    }
+
+    internal fun modelWindowPaused(token: Any) {
+        if (modelWindow === token) modelWindow = null
+    }
+
+    private fun windowReady(): Boolean {
+        if (modelWindow == null) return false
+        val power = getSystemService(android.os.PowerManager::class.java) ?: return false
+        val keyguard = getSystemService(android.app.KeyguardManager::class.java) ?: return false
+        return power.isInteractive && !keyguard.isDeviceLocked && !keyguard.isKeyguardLocked
+    }
+
+    /** Runs inside the model lease, after verified path and admission. Never request a
+     * permission here. An interrupted foreground load needs a fresh successful receipt. */
+    private fun admitAutomaticStart(spec: BrainModelSpec, manager: ModelManager): Boolean {
+        if (!AgentRuntimeGate.isEnabled() || ExclusiveBrainLeaseState.isActive() ||
+            orchestrator.isLlmLoaded() || !brainProviderPreferences.hasConsent(spec)) return false
+        val power = getSystemService(android.os.PowerManager::class.java) ?: return false
+        val e2b = spec.id == BrainModelRegistry.GEMMA_4_E2B.id
+        val passedAt = if (e2b) manager.latestReceipt(spec.manifestId)?.takeIf { it.passed }?.recordedAtMs else null
+        val prefs = getSharedPreferences(SETTINGS_PREFS, MODE_PRIVATE)
+        val marker = "e2b_foreground_start_receipt_ms"
+        val ready = windowReady()
+        val mode = ModelStartPolicy.decide(
+            exempt = power.isIgnoringBatteryOptimizations(packageName), resumed = modelWindow != null,
+            unlocked = ready, interactive = power.isInteractive, e2b = e2b,
+            passedAt = passedAt, consumedAt = prefs.getLong(marker, 0L)
+        )
+        return when (mode) {
+            ModelStartPolicy.Mode.DEFER -> false
+            ModelStartPolicy.Mode.EXEMPT -> true
+            ModelStartPolicy.Mode.FOREGROUND -> {
+                if (!windowReady() || !prefs.edit().putLong(marker, requireNotNull(passedAt)).commit()) return false
+                if (!windowReady()) {
+                    prefs.edit().remove(marker).commit()
+                    return false
+                }
+                Logger.i("UnoOneApplication: verified foreground E2B restart")
+                true
+            }
+        }
+    }
+
     /** Reloads the main brain only when no exclusive mode currently owns Gemma. */
     fun reloadLlmIfUnloaded() {
-        if (!AgentRuntimeGate.isEnabled()) return
-        if (ExclusiveBrainLeaseState.isActive()) return
+        if (!AgentRuntimeGate.isEnabled() || !::orchestrator.isInitialized) return
+        if (ExclusiveBrainLeaseState.isActive() || isBrainLoadInFlight()) return
         if (orchestrator.isLlmLoaded()) return
         appScope.launch(Dispatchers.IO) {
             val selection = resolveBrainSelection()
@@ -650,9 +698,7 @@ class UnoOneApplication : Application(), AgentRuntimeController {
         Logger.i("UnoOneApplication: starting $reason ${spec.displayName} load")
         val job = appScope.launch(Dispatchers.IO, start = kotlinx.coroutines.CoroutineStart.LAZY) {
             try {
-                // Let the landing screen and direct voice controls become interactive first.
-                if (reason == "initial") delay(8_000L)
-                if (!AgentRuntimeGate.isEnabled() || selectedProfile?.manifestId != spec.manifestId) return@launch
+                if (!AgentRuntimeGate.isEnabled() || !isBrainSelectionCurrent(selection)) return@launch
                 Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
                 if (ExclusiveBrainLeaseState.isActive()) {
                     Logger.i("UnoOneApplication: cancelled $reason brain load; exclusive mode is active")
@@ -662,17 +708,11 @@ class UnoOneApplication : Application(), AgentRuntimeController {
                     Logger.i("UnoOneApplication: skipped $reason brain load; model became ready")
                     return@launch
                 }
-                // 2026-12-12: the 2.5GB model is mmap'd and MIUI's LMK frees its pages
-                // while inference runs unless the app is exempt from battery optimization —
-                // causing SIGSEGV (9 documented crashes). Require the exemption BEFORE load.
-                val powerManager = getSystemService(POWER_SERVICE) as android.os.PowerManager
-                val exempt = powerManager.isIgnoringBatteryOptimizations(packageName)
-                if (!exempt) {
-                    // No forced settings activity from a background load. Home exposes a user-initiated
-                    // settings link. Activity.onResume rechecks admission after the owner returns.
-                    Logger.i("UnoOneApplication: brain load deferred — battery optimization not yet exempted")
-                    return@launch
-                }
+                // Background loads still require exemption. Foreground E2B restarts must
+                // also present a successful local receipt when the native lease is acquired.
+                val power = getSystemService(android.os.PowerManager::class.java) ?: return@launch
+                if (!power.isIgnoringBatteryOptimizations(packageName) &&
+                    (spec.id != BrainModelRegistry.GEMMA_4_E2B.id || !windowReady())) return@launch
                 if (!brainProviderPreferences.hasConsent(spec)) return@launch
                 owlLoadAdmissionError(spec)?.let { Logger.w(it); return@launch }
                 // Boot/enable/recovery auto-load goes through the SAME decide() as explicit load and
@@ -705,7 +745,8 @@ class UnoOneApplication : Application(), AgentRuntimeController {
                 }
                 Logger.i("UnoOneApplication: $reason ${spec.displayName} admitted (${decision.reason}; evidence ${decision.evidence})")
                 val result = com.unoone.agent.model.NativeBrainPort.loadAndRecord(
-                    orchestrator, bootManager, spec, path, lane = "BOOT", recordSmokeFailure = false, selection = selection)
+                    orchestrator, bootManager, spec, path, lane = "BOOT", recordSmokeFailure = false, selection = selection,
+                    beforeStart = { admitAutomaticStart(spec, bootManager) })
                 if (result is Result.Success) {
                     // Authority/cleanup is checked while the exact model owner is still held.
                     // Never close here: a newer selection/load may already own the model.

@@ -754,8 +754,8 @@ fun AgentScreen(
                             }
                         }
                     }
-                    if (isAgentEnabled && batteryExempt == false && modelMissing) {
-                        Text("Android is still optimizing UnoOne. To reload your model automatically, allow background battery use in the Android prompt or choose All apps → UnoOne Mobile → Don’t optimize. This may use more battery. You can also load manually.",
+                    if (isAgentEnabled && batteryExempt == false && modelMissing && selected?.installed == true) {
+                        Text("After a successful check, Gemma 4 E2B can reload when you open UnoOne. If startup was interrupted, load it once in Model status. Allowing background use is optional and may use more battery.",
                             style = MaterialTheme.typography.bodySmall)
                         TextButton(onClick = {
                             runCatching {

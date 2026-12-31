@@ -233,9 +233,19 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    // A token avoids retaining the Activity or letting a stale pause clear its successor.
+    private val modelWindow = Any()
+
+    override fun onPause() {
+        (application as UnoOneApplication).modelWindowPaused(modelWindow)
+        super.onPause()
+    }
+
     override fun onResume() {
         super.onResume()
-        if ((application as UnoOneApplication).databaseRecoveryMessage != null) return
+        val app = application as UnoOneApplication
+        if (app.databaseRecoveryMessage != null) return
+        app.modelWindowResumed(modelWindow)
         // A cycle that could not run (notifications were off) plans nothing after itself: plan again whenever the app is opened.
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
             try { com.unoone.agent.background.AgentTaskScheduler.rearm(applicationContext) } catch (_: Exception) { }
@@ -243,9 +253,6 @@ class MainActivity : AppCompatActivity() {
         if (AgentRuntimeGate.isEnabled() && ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             runCatching { com.unoone.agent.voice.VoiceService.start(this) }
                 .onFailure { com.unoone.agent.core.util.Logger.e("MainActivity: failed to resume voice activation", it) }
-        }
-        if (AgentRuntimeGate.isEnabled()) {
-            (application as? UnoOneApplication)?.reloadLlmIfUnloaded()
         }
         // Phone setup and Settings let the owner review battery use. Resume never
         // leaves the app or replays an action just because a permission changed.

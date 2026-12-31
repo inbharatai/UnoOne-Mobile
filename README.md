@@ -5,9 +5,9 @@
 
 **Ask a question aloud. Remember a detail across chats. Get a reminder while you work.**
 
-[![Download the signed UnoOne Mobile Beta 1 APK for Android](brand/download-android.svg)](https://github.com/inbharatai/UnoOne-Mobile/releases/download/v0.13.0-beta.1/UnoOne-Mobile-0.13.0-beta.1-arm64.apk)
+[![Download the signed UnoOne Mobile Beta 2 APK for Android](brand/download-android.svg)](https://github.com/inbharatai/UnoOne-Mobile/releases/download/v0.13.0-beta.2/UnoOne-Mobile-0.13.0-beta.2-arm64.apk)
 
-**Beta 1 · Build 21** &nbsp; · &nbsp; [Release notes](https://github.com/inbharatai/UnoOne-Mobile/releases/tag/v0.13.0-beta.1) &nbsp; · &nbsp; [SHA-256](https://github.com/inbharatai/UnoOne-Mobile/releases/download/v0.13.0-beta.1/SHA256SUMS.txt) &nbsp; · &nbsp; [Test results](TESTING.md)
+**Beta 2 · Build 22** &nbsp; · &nbsp; [Release notes](https://github.com/inbharatai/UnoOne-Mobile/releases/tag/v0.13.0-beta.2) &nbsp; · &nbsp; [SHA-256](https://github.com/inbharatai/UnoOne-Mobile/releases/download/v0.13.0-beta.2/SHA256SUMS.txt) &nbsp; · &nbsp; [Test results](TESTING.md)
 
 [![UnoOne Mobile Community License 1.0](brand/license.svg)](LICENSE)
 
@@ -17,7 +17,9 @@
 
 UnoOne runs chat on your Android phone without an UnoOne account. Begin with a local model and reminders. Add offline voice, Gmail, Calendar or WhatsApp when you need them. Model downloads and online lookups use the network. With the reader on, “Who is …?” can send a name to Wikipedia. Choose **Offline only** before asking about private matters.
 
-> **Already using the signed beta?** [Download Build 21](https://github.com/inbharatai/UnoOne-Mobile/releases/download/v0.13.0-beta.1/UnoOne-Mobile-0.13.0-beta.1-arm64.apk) and tap **Update**. Keep the existing installation. This update improves headline requests and name lookups. It also gives a locked phone time to retry a scheduled summary. If Android reports a conflict, stop and check the package and signer before going further.
+> **Already using the signed beta?** [Download Build 22](https://github.com/inbharatai/UnoOne-Mobile/releases/download/v0.13.0-beta.2/UnoOne-Mobile-0.13.0-beta.2-arm64.apk) and tap **Update**. Keep the existing installation. This update lets a verified E2B model restart when you reopen UnoOne, even with battery optimization on. If Android reports a conflict, stop and check the package and signer before going further.
+>
+> After an update or a force stop, check **Android Settings → Accessibility → Downloaded apps → UnoOne Mobile** if you use WhatsApp automation. Android can turn the service off. Review screen access before reconnecting.
 
 **New here?** Start on a 64-bit ARM phone running Android 9 or later. Gemma 4 E2B needs at least 8 GB of RAM and a separate 2.59 GB download. Use unmetered Wi-Fi.
 
@@ -48,7 +50,7 @@ Use the official release APK and compare its SHA-256 with the published checksum
 
 **Setup unavailable?** Check **Model status** before trying another download. SmartDeploy checks the runtime and installed memory before starting an automatic transfer. An incompatible processor or too little installed RAM needs a different device. For a network interruption, reconnect to unmetered Wi-Fi. A low free-memory warning can clear after closing other apps. Accessibility is optional for local chat.
 
-**Returning after a restart?** If the file is installed but the model is off, open **Model status** and load it there. For automatic loading, tap **Review battery use**. Android may offer an app-specific prompt or **All apps → UnoOne Mobile → Don’t optimize**. On Xiaomi this can differ from the app’s own battery setting. Exemption can increase battery use. If a download paused, reconnect to Wi-Fi and reopen **Model status** before starting another transfer.
+**Returning after a restart?** Keep **Gemma 4 E2B** selected. Once it has loaded and passed its check on this phone, reopen UnoOne with the screen unlocked. Even with battery optimization on, UnoOne can reload E2B from storage if enough memory is free. Leave the app open until the model is ready. If startup was interrupted or this is your first load, open **Model status** and load E2B manually once. **Review battery use** is optional and can increase power use. Android can still reclaim memory.
 
 ### Which model should I use?
 
@@ -57,9 +59,9 @@ Use the official release APK and compare its SHA-256 with the published checksum
 | Chat, draft or plan on a phone | **Gemma 4 E2B** · default · 2.59 GB | Tap **Automatic model setup** on Home. E2B fits a smaller memory budget than the desktop models. SmartDeploy checks this phone before it starts. |
 | Try screen tasks | **GUI-Owl 1.5 4B** · experimental · 2.95 GB | Open **Model status → Planning profile**, select GUI-Owl and review the download on its card. Both model and vision files must verify. Startup checks available memory. Review each device permission separately. |
 | Add another spoken language | **Settings → Appearance & voice → Manage offline languages** | English is the baseline. Hindi, Bengali, Tamil, Telugu, Kannada and Malayalam have speech packs. These change speech support, not the chat model. |
-| Import another language model | [**UnoOne Power for Windows**](https://github.com/inbharatai/UnoOne-Power) | Power accepts compatible GGUF files. Mobile Beta 1 supports the two profiles above. |
+| Import another language model | [**UnoOne Power for Windows**](https://github.com/inbharatai/UnoOne-Power) | Power accepts compatible GGUF files. Mobile Beta 2 supports the two profiles above. |
 
-One profile runs at a time. Switching keeps your installed files. To return to everyday chat, select E2B and check the **Resident brain** line. GUI-Owl is optional and has not been verified on the release test phone.
+One profile runs at a time. Switching keeps your installed files. **[Help test GUI-Owl](https://github.com/inbharatai/UnoOne-Mobile/wiki/Testing-GUI-Owl)** on a spare or non-sensitive screen. Return to E2B for everyday use and check **Resident brain**.
 
 ## 3. Save a detail and hear a reply
 
@@ -163,13 +165,13 @@ For a debug APK, follow the [native build instructions](android-app/UnoOneAgent/
 
 | Check | Result |
 | --- | --- |
-| [Verified on a Xiaomi 14](TESTING.md) | Build 21 installed over Build 20 and matched the signed file. The phone kept its E2B model, showed voice ready and had Auto-speak on. |
-| Current answers | “Top 3 news” returned three attributed Google News headlines. “Who is Lachit Barphukan?” found the Wikipedia biography under the spelling **Lachit Borphukan** and started reading it aloud. |
+| [Verified on a Xiaomi 14](TESTING.md) | Build 22 installed over Build 21 and matched the signed APK. With battery optimization on, the existing E2B model and voice became ready automatically on both cold app starts. |
+| Web lookups · Build 21 | “Top 3 news” returned three attributed Google News headlines. “Who is Lachit Barphukan?” found the Wikipedia biography under the spelling **Lachit Borphukan** and started reading it aloud. |
 | Local chat and voice | In beta testing, SmartDeploy downloaded and verified E2B. The tester heard **42** automatically and confirmed both a question about Gandhi and a question about today’s day. |
-| WhatsApp | The tester confirmed an 8 PM summary and a timed reminder in the self-chat. Android also showed the reminder. An earlier 8 AM summary timed out while locked. The beta now allows a two-hour retry window and prevents repeat draft launches. |
+| Tester reports | The device owner tested WhatsApp retry, Gmail sign-in and Calendar. They also confirmed an evening summary and a reminder in both Android and WhatsApp. An earlier morning summary was missed while locked. Delivery depends on Android scheduling, an unlocked phone and connected Accessibility. |
 | [Offline emulator](TESTING.md#offline-first-run-and-update-checks) | Fresh setup, update in place, shared Auto-speak setting, regional input picker, unsupported-device guidance and two background reminders. Audio and the E2B model were unavailable in the emulator. |
-| Automated tests | **2,408 passed** across 11 debug modules, 14 skipped. **1,352 passed** for the signed variant’s app tests, two skipped. Zero failures. The suites overlap. |
-| Still to verify | A live morning retry after unlock, regional Android speech, Gmail sign-in and Calendar on this build. Other manufacturers and lower-memory devices also need testing. [Device checklist](android-app/UnoOneAgent/docs/BETA.md) |
+| Automated tests | **2,414 passed** across 11 debug modules, 14 skipped. **1,358 passed** for the signed variant’s app tests, two skipped. Zero failures. The suites overlap. |
+| Community testing | [GUI-Owl screen tasks](https://github.com/inbharatai/UnoOne-Mobile/wiki/Testing-GUI-Owl), regional Android speech and E2B startup on other phones, especially devices with less free memory. [Device checklist](android-app/UnoOneAgent/docs/BETA.md) |
 
 [Reproduce the checks](TESTING.md#reproduce-locally) · [GitHub Actions](https://github.com/inbharatai/UnoOne-Mobile/actions/workflows/checks.yml) · [Build differences](NOTICE.md) · [Roadmap](ROADMAP.md)
 

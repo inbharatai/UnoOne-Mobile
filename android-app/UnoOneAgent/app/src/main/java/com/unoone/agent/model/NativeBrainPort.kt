@@ -128,12 +128,17 @@ class NativeBrainPort(
             smoke: Boolean = true,
             /** Boot smokes run under app-start contention; a failed boot smoke is logged, not recorded. */
             recordSmokeFailure: Boolean = true,
-            selection: com.unoone.agent.core.task.ModelSelectionState.Snapshot<BrainModelSpec> = orchestrator.captureBrainSelection(spec)
+            selection: com.unoone.agent.core.task.ModelSelectionState.Snapshot<BrainModelSpec> = orchestrator.captureBrainSelection(spec),
+            // A background transition or lock can happen while waiting for the model lease.
+            beforeStart: (() -> Boolean)? = null
         ): Result<Unit> = withTimeout(ORDINARY_TRANSACTION_TIMEOUT_MS) {
             // Install deadline BEFORE the exact-Job lease. Hold selection/load/smoke/receipt as
             // one transaction; a newly selected B cannot receive a late A READY/PASSED receipt.
             com.unoone.agent.task.ModelTransitions.run {
                 orchestrator.checkBrainSelection(selection)
+                if (beforeStart != null && !beforeStart()) {
+                    return@run Result.Error("Automatic start paused. Check Model status before retrying.")
+                }
                 var loaded = false
                 try {
                     loadAndRecordOwned(orchestrator, modelManager, spec, path, lane, smoke,

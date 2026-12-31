@@ -1190,10 +1190,8 @@ class AgentOrchestrator(
             if (identity.spec == spec && identity.backend.isNotBlank()) return true
         }
         if (!BrainProviderPreferences(context).hasConsent(spec)) return false
-        // 2026-12-22 (liveness audit P1-7): a demand-path load without the battery-optimization
-        // exemption risks MIUI's LMK reclaiming the mmap'd engine's pages mid-inference
-        // (documented SIGSEGV crashes). Boot and recovery lanes already gate identically; the
-        // demand lane now refuses honestly instead of allocating into a future crash.
+        // Background tasks cannot use the foreground restart allowance. Only the
+        // app's visible-window path can consume a verified E2B startup receipt.
         val powerManager = context.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
         if (!powerManager.isIgnoringBatteryOptimizations(context.packageName)) return false
         val path = withContext(Dispatchers.IO) {
