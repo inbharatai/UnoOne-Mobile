@@ -9,18 +9,14 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import java.io.ByteArrayOutputStream
 import java.net.SocketTimeoutException
-import java.net.URL
 import java.net.URLEncoder
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import javax.net.ssl.HttpsURLConnection
 
 object PublicResearch {
     private val command = Regex("""(?i)^(?:please )?(research|(?:the )?latest updates? (?:on|about)|(?:latest )?news (?:about|on))(?: (.*))?$""")
@@ -136,34 +132,6 @@ object PublicResearch {
         }
     }
 
-    // Runs on IO. Cancellation closes the active connection; reads also check the policy between chunks.
-    private suspend fun download(endpoint: String, guard: () -> Unit): String = suspendCancellableCoroutine { pending ->
-        val connection = URL(endpoint).openConnection() as HttpsURLConnection
-        pending.invokeOnCancellation { runCatching { connection.disconnect() } }
-        val result = runCatching {
-            connection.instanceFollowRedirects = false
-            connection.useCaches = false
-            connection.connectTimeout = 3000
-            connection.readTimeout = 3000
-            connection.setRequestProperty("User-Agent", "UnoOneAndroid/1.0 (com.unoone.agent; public research)")
-            connection.setRequestProperty("Accept-Language", "en-IN,en;q=0.9")
-            guard()
-            require(connection.responseCode == 200)
-            guard()
-            val bytes = ByteArrayOutputStream()
-            connection.inputStream.use { stream ->
-                val buffer = ByteArray(8192)
-                while (true) {
-                    guard()
-                    val count = stream.read(buffer)
-                    if (count < 0) break
-                    require(bytes.size() + count <= 512 * 1024)
-                    bytes.write(buffer, 0, count)
-                }
-            }
-            bytes.toString("UTF-8")
-        }
-        runCatching { connection.disconnect() }
-        pending.resumeWith(result)
-    }
+    private suspend fun download(endpoint: String, guard: () -> Unit): String =
+        com.unoone.agent.localbrain.PublicFeed.get(endpoint, guard)
 }

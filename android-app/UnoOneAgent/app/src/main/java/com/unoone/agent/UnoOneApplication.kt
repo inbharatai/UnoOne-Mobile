@@ -289,6 +289,7 @@ class UnoOneApplication : Application(), AgentRuntimeController {
         orchestrator.quickAnswerProvider = { said ->
             quickAnswers.plan(said) ?: standingOrders.handle(said)
                 ?: com.unoone.agent.research.PublicResearch.route(this, said)
+                ?: com.unoone.agent.research.PublicBiography.route(this, said)
                 ?: mailDesk.handle(com.unoone.agent.core.voice.SpokenCommand.clean(said))
                 ?: quickAnswers.handle(com.unoone.agent.core.voice.SpokenCommand.clean(said))
         }
@@ -345,6 +346,9 @@ class UnoOneApplication : Application(), AgentRuntimeController {
         // 2026-12-22 harness audit B7: the CHAT lane's web fetch carries the SAME privacy wording
         // as the tool lanes — the switch's blocked wording and the "what went out" notice ride
         // the app-owned OfflineOnly text, never planner literals.
+        com.unoone.agent.localbrain.GemmaPlanner.readerAllowed = {
+            com.unoone.agent.privacy.OfflineOnly.readerEnabled(this)
+        }
         com.unoone.agent.localbrain.GemmaPlanner.offlineNoticeProvider = {
             if (com.unoone.agent.privacy.OfflineOnly.isOn(this))
                 com.unoone.agent.privacy.OfflineOnly.blocked("web research")

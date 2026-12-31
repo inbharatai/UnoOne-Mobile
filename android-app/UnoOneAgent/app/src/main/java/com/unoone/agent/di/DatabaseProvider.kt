@@ -57,6 +57,8 @@ object DatabaseProvider {
             throw DatabaseRecoveryRequired("Interrupted or invalid upgrade state. Original recovery files retained; assisted recovery required.")
         }
         // Inspect before generating keys or opening Room. Sidecars also count as data.
+        val firstOpen = InitialDatabase(dbFile, wrappedKey, DatabaseDirectorySync::sync)
+        if (!upgrade.files.exists()) firstOpen.resumeIfEmpty()
         DatabaseOpenPolicy.requireSafeOpen(dbFile, wrappedKey)
         System.loadLibrary("sqlcipher")
         val key = CacheKeyManager(KeystorePassphraseCipher(), wrappedKey, syncDirectory = DatabaseDirectorySync::sync).getOrCreate()
@@ -78,7 +80,9 @@ object DatabaseProvider {
             .build()
         try {
             // Authenticated open before app effects start. Room migration is transactional.
+            if (key.outcome == com.unoone.agent.storage.cache.KeyOutcome.CREATED) firstOpen.begin()
             database.openHelper.writableDatabase
+            firstOpen.complete()
             if (upgrade.hasRecoveryCopies()) PlaintextUpgradeRecovery.install(context)
             // P4.5 bounded retention: fully authenticated open is the cleanup authority for
             // SUPERSEDED recovery attempts beyond the newest five (each was written before this

@@ -2,12 +2,12 @@
 
 ## Android 0.13.0 beta 1
 
-**Build 20 · Signed Android beta.** The APK verifier checked the trusted signing certificate, package ID, version, release settings, feature markers, E2B manifest and alignment of 21 ARM64 libraries. The phone ran the same APK as the release. The results below identify the builds tested.
+**Build 21 · Signed Android beta.** The APK verifier checked the trusted signing certificate, package ID, version, release settings, feature markers, E2B manifest and alignment of 21 ARM64 libraries. The phone ran the same APK as the release. The results below identify the builds tested.
 
 | Package check | Signed release file |
 | --- | --- |
-| APK | `UnoOne-Mobile-0.13.0-beta.1-arm64.apk` · 97,444,275 bytes |
-| SHA-256 | `f485ee4221e8ec253c6b9ee48f1a66a492f4121fb08323de840fd52496ac92a5` |
+| APK | `UnoOne-Mobile-0.13.0-beta.1-arm64.apk` · 97,460,659 bytes |
+| SHA-256 | `5056afc4694901b343b8e57a0d42f8984afaaf1da0c8c4e989467a85c548eb37` |
 | Signing certificate SHA-256 | `93d80402f26520aba2527e69a1e1c706e10bdc02c560be87028275e1935e38cd` |
 
 The device run used one Xiaomi 14 with Android API 36, an ARM64 OS and unmetered Wi-Fi. It does not establish compatibility on lower-memory phones, other manufacturers or other Android releases.
@@ -73,17 +73,24 @@ A disposable Android API 36 emulator ran in airplane mode with no accounts, no m
 | Build 19 · voice and CPU | The installed APK matched the local checksum. E2B loaded on CPU and passed all three planning checks in 15.07 seconds. The tester heard **42** automatically and confirmed that “Who is Mahatma Gandhi?” and “What is the day today?” both worked through the microphone. |
 | WhatsApp · tester report | The tester confirmed an evening summary and a scheduled reminder that reached both Android notifications and the self-chat. We did not repeat the live self-test. |
 | Morning summary · previous behavior | The device logged a locked screen four minutes after the scheduled time. The summary was skipped. Local phone alerts and WhatsApp reminder copies use separate workers. |
-| Build 20 · update | Android accepted the same-signer APK in place and its installed SHA-256 matched the release. One UnoOne beta package was present. Gemma 4 E2B reported **Active** on CPU after verification, with a load time of 5.16 seconds and a smoke check of 8.34 seconds. Home showed model and voice ready with Auto-speak on. The system still reported battery optimization, so automatic loading after a cold restart is unconfirmed. |
+| Build 20 · update | Android accepted the same-signer APK in place and its installed SHA-256 matched the Build 20 file. One UnoOne beta package was present. Gemma 4 E2B reported **Active** on CPU after verification, with a load time of 5.16 seconds and a smoke check of 8.34 seconds. Home showed model and voice ready with Auto-speak on. The system still reported battery optimization, so automatic loading after a cold restart is unconfirmed. |
 | Build 20 · retry tests | Automated checks cover lock, reconnection, the two-hour deadline for both slots, stop, changes to approval and a repeated launch attempt. No new external message was sent for these tests. |
 
-**Limits.** A live locked-to-unlocked morning delivery on build 20 has not been observed. The tester’s evening report covers an earlier installation. Gmail sign-in and Calendar access were not reverified on the public APK. For critical events, use an independent alarm.
+**Build 21 · 31 December 2026**
+
+1. Installed the same-signer release over Build 20. The installed APK matched the hash above. One beta package was present. The app showed offline model and voice ready with Auto-speak on. The existing E2B model and history were retained. The Accessibility service was running and the next summary worker was queued.
+2. Typed “top 3 news” in a new chat. The Google News India feed returned three numbered headlines with publishers. This checks the requested count and attribution. The app does not independently verify the reporting.
+3. Typed “who is lachit barphukan” in another new chat. The reply used the Wikipedia article for **Lachit Borphukan**, displayed the source URL and showed **Speaking**. This was a typed lookup, not a new accent test.
+4. Additional automated tests cover interrupted first launch, transient feed failures, headline counts, name recognition and lookup responses. No further WhatsApp message was sent.
+
+**Limits.** A live locked-to-unlocked morning delivery on the new beta has not been observed. The tester’s evening report covers an earlier installation. Gmail sign-in and Calendar access were not reverified on the public APK. For critical events, use an independent alarm.
 
 During the earlier signed-device run, the model answered a fresh local description request after activation. It returned six words for a five-word prompt. The self-test reported a verified Send action and WhatsApp displayed the matching message as Read. A duplicate request was refused. Android scheduled the next morning worker. A queued job alone cannot establish delivery.
 
 | Local automated checks | Passed | Skipped | Failed |
 | --- | ---: | ---: | ---: |
-| Debug JVM, 11 modules | 2,397 | 14 | 0 |
-| Accessibility release app JVM | 1,344 | 2 | 0 |
+| Debug JVM, 11 modules | 2,408 | 14 | 0 |
+| Accessibility release app JVM | 1,352 | 2 | 0 |
 
 The suites overlap. Two tests in each suite need the optional private recall table. The public build excludes that table and tests its fallback. Twelve other debug tests depend on external vault interoperability fixtures that were unavailable.
 

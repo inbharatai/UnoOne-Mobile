@@ -167,35 +167,22 @@ object RAGManager {
      * names — "CNN", "BBC" — because DDG's result TITLES for news queries are outlet homepages,
      * not stories). News asks deserve real headlines: this lane fetches Google News' free public
      * RSS (no key, read-only) — the top-stories feed, or the topic feed when the ask names a
-     * subject ("news about cricket") — and returns numbered titles. DDG snippets stay the
-     * fallback when the feed is unreachable or thin. Returns null when not a news ask.
+     * subject ("news about cricket") — and returns numbered titles. An unavailable feed never becomes invented headlines. Returns null when not a news ask.
      */
     suspend fun fetchNewsTopStories(query: String, max: Int = 6): String? = withContext(Dispatchers.IO) {
         if (!isNewsAsk(query) || offline()) return@withContext null
         try {
-            val topic = query.lowercase()
-                .replace(Regex("^(what is the |what's the |whats the |what is |whats |what's |" +
-                    "tell me the |tell me |give me the |give me |show me the |show me |" +
-                    "update me on |the |current |latest |top 3 |top |today'?s? )+"), "")
-                .trim()
-            val hasTopic = topic.isNotBlank() && topic != "news" && topic.length >= 4
-            // Round 1 (2026-11-16): the edition follows the DEVICE locale (was hardcoded en-US,
-            // so an owner in India got US top stories).
-            val feedUrl = newsFeedUrl(if (hasTopic) topic else null, java.util.Locale.getDefault())
-            val fetched = fetchNewsXml(feedUrl) ?: return@withContext null.also {
-                android.util.Log.w("UnoOneNews", "RSS fetch failed → web_search falls back to snippets")
-            }
-            val xml = fetched.first
-            // The edition named in the answer is the one Google actually SERVED (read from the
-            // final URL after its redirects) — a requested edition that Google does not
-            // publish is redirected elsewhere, and the label must say where.
-            val served = servedEdition(fetched.second)
-            val titles = parseNewsHeadlines(xml, max, keepPublisher = true)
-            android.util.Log.i("UnoOneNews", "RSS parsed headline count=${titles.size} hasTopic=$hasTopic")
+            val (topic, limit) = newsRequest(query, max)
+            val feedUrl = newsFeedUrl(topic, java.util.Locale.getDefault())
+            val xml = PublicFeed.get(feedUrl) { check(!offline()) }
+            val served = servedEdition(feedUrl)
+            val titles = parseNewsHeadlines(xml, limit, keepPublisher = true)
+            android.util.Log.i("UnoOneNews", "RSS parsed headline count=${titles.size}")
             if (titles.isEmpty()) null
             else titles.mapIndexed { i, t -> "${i + 1}. $t" }
                 .joinToString(prefix = "Top stories from news.google.com${if (served.isBlank()) "" else " ($served edition)"}:\n", separator = "\n")
-        } catch (e: Exception) {
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (e: Exception) {
             android.util.Log.e("UnoOneNews", "RSS lane error: ${e.javaClass.simpleName}")
             null
         }
@@ -273,35 +260,19 @@ object RAGManager {
         return "Readable page extracts: $readable of $total. Search listings only: ${total-readable}. Not independently verified."
     }
 
-    /** RSS/XML fetch mirroring [fetchReadableText]'s honesty: HTTPS-only, UA, bounded read.
-     *  Drains the FULL stream (looped reads — a single read() can return mid-body chunks) and
-     *  reports its own cause on logcat ("UnoOneNews") so a silent on-device degrade is visible. */
-    private suspend fun fetchNewsXml(url: String): Pair<String, String>? = withContext(Dispatchers.IO) {
-        try {
-            if (!url.startsWith("https://", ignoreCase = true)) {
-                android.util.Log.w("UnoOneNews", "RSS rejected non-https feed")
-                return@withContext null
-            }
-            val connection = URL(url).openConnection() as HttpURLConnection
-            connection.requestMethod = "GET"
-            connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
-            connection.connectTimeout = 6000
-            connection.readTimeout = 6000
-            val status = connection.responseCode
-            val contentType = connection.contentType ?: ""
-            android.util.Log.d("UnoOneNews", "RSS status=$status contentType=$contentType")
-            if (status !in 200..299) return@withContext null
-            connection.inputStream.use { input ->
-                val body = drainBounded(input, MAX_FETCH_BYTES).toString(Charsets.UTF_8)
-                android.util.Log.d("UnoOneNews", "RSS bytes=${body.length} items=${Regex("<item>").findAll(body).count()}")
-                // connection.url is the FINAL url after HttpURLConnection followed redirects.
-                if (!connection.url.toString().startsWith("https://", ignoreCase = true)) return@withContext null
-                body to connection.url.toString()
-            }
-        } catch (e: Exception) {
-            android.util.Log.e("UnoOneNews", "RSS error: ${e.javaClass.simpleName}")
-            null
-        }
+    // A bare headline request fetches the edition feed, never searches for "top 3 news".
+    internal fun newsRequest(query: String, max: Int): Pair<String?, Int> {
+        val clean = query.lowercase(java.util.Locale.ROOT).trim().trimEnd('?', '.', '!')
+            .replace(Regex("""\s+"""), " ")
+        val count = Regex("""\b(?:top |first |latest )?([1-9]|one|two|three|four|five|six)\s+(?:(?:latest|top|news)\s+)*(?:news|headlines?|stories)\b""")
+            .find(clean)?.groupValues?.get(1)
+        val requested = count?.toIntOrNull() ?: listOf("", "one", "two", "three", "four", "five", "six").indexOf(count.orEmpty())
+        val limit = if (requested > 0) minOf(requested, max) else max
+        val generic = Regex("""(?:please|give|show|read|tell|me|what|is|are|what's|the|today'?s?|current|breaking|latest|top|first|news|headlines?|stories|[1-9]|one|two|three|four|five|six)""")
+        // Split once per token to avoid ambiguous repetitions on long dictated sentences.
+        val topic = clean.replace(Regex("""^(?:(?:please|give me|show me|read me|tell me|what is|what are|what's|the|today'?s?|current|breaking|latest|top|first|[1-9]|one|two|three|four|five|six) )+"""), "")
+            .replace(Regex("""^(?:news|headlines?|stories) (?:on |about |in |from |for )?"""), "").trim()
+        return (if (clean.split(' ').all { generic.matches(it) }) null else topic.ifBlank { null }) to limit
     }
 
     /**

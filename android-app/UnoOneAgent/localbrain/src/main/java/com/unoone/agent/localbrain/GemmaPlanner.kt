@@ -548,8 +548,10 @@ class GemmaPlanner(
                 val lookupTerms = WebLookupSentinel.parse(chatText)
                 if (lookupTerms == null) {
                     chatText
+                } else if (!readerAllowed() || offlineNotice() != null) {
+                    offlineNotice() ?: "The in-app research reader is off. Ask me to search Google in Chrome if you want a web result."
                 } else {
-                    Logger.i("GemmaPlanner: chat requested web lookup: $lookupTerms")
+                    Logger.i("GemmaPlanner: chat requested web lookup")
                     val fetched = RAGManager.fetchOnlineResults(lookupTerms, 3)
                     if (fetched.isEmpty()) {
                         offlineNotice()?.let { it } ?: "I am offline or could not reach the sources, so I could not look that up. Please try again when online."
@@ -914,6 +916,7 @@ class GemmaPlanner(
         // 2026-12-22 harness audit B7: the CHAT lane's web fetch is the same "something went out"
         // event as the tool lanes — the app owns the exact privacy wording (OfflineOnly), so the
         // planner asks for it through these two optional seams. Unset = planner-local defaults.
+        @Volatile var readerAllowed: () -> Boolean = { true }
         @Volatile var offlineNoticeProvider: (() -> String?)? = null
         @Volatile var onlineNoticeProvider: ((terms: String) -> String)? = null
 

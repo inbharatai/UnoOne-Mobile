@@ -12,8 +12,6 @@ import android.util.Log
 import androidx.core.content.edit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.net.HttpURLConnection
-import java.net.URL
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -330,13 +328,9 @@ class QuickAnswers(context: Context, private val offlineOnly: () -> Boolean,
 
     private suspend fun get(address: String): String? = withContext(Dispatchers.IO) {
         try {
-            val connection = URL(address).openConnection() as HttpURLConnection
-            connection.connectTimeout = 7000; connection.readTimeout = 7000
-            connection.setRequestProperty("Accept", "application/json")
-            try {
-                if (connection.responseCode !in 200..299) { Log.w(TAG, "weather http ${connection.responseCode}"); null }
-                else connection.inputStream.use { it.readBytes().toString(Charsets.UTF_8) }
-            } finally { connection.disconnect() }
+            com.unoone.agent.localbrain.PublicFeed.get(address) { check(!offlineOnly()) }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) { Log.w(TAG, "weather fetch failed: ${e.javaClass.simpleName}"); null }
     }
 

@@ -19,9 +19,9 @@ The signed APKs use arm64-v8a and require Android 9 or newer. Gemma 4 E2B has an
 | Gemma 4 E2B (default) | LiteRT-LM | 2,588 MB | in-app: Settings → Model status → download |
 | GUI-Owl 1.5 4B (experimental, optional) | llama.cpp (pinned) | ~2,951 MB (decoder + projector) | `mradermacher/GUI-Owl-1.5-4B-Instruct-GGUF`: `GUI-Owl-1.5-4B-Instruct.Q4_K_M.gguf` + `GUI-Owl-1.5-4B-Instruct.mmproj-Q8_0.gguf` |
 
-Place GUI-Owl files under
-`Android/data/com.unoone.agent/files/models/brain/gui-owl-1.5-4b-instruct-gguf/`, then refresh the
-Models screen. UnoOne refuses to activate a model it cannot verify.
+Open **Model status → Planning profile**. Choose GUI-Owl for experimental screen tasks, review its download and verify both files. Use **Verify & activate** if the bundle is staged. Startup needs enough free memory for both inference and image processing. Choose Gemma 4 E2B again for chat and drafting.
+
+One profile runs at a time. Switching preserves installed files. Android Beta 1 uses a pinned catalog. Import a compatible GGUF in [UnoOne Power for Windows](https://github.com/inbharatai/UnoOne-Power) if you want another model. The packs below change speech support only.
 
 ## Speech packs (sherpa-onnx)
 

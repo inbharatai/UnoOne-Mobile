@@ -328,6 +328,7 @@ class AgentOrchestrator(
 
     private fun ownsQuickClause(tidied: String): Boolean =
         com.unoone.agent.research.PublicResearch.accepts(tidied) ||
+        com.unoone.agent.research.PublicBiography.name(tidied) != null ||
         com.unoone.agent.life.CalendarAsk.parse(tidied) != null ||
         com.unoone.agent.life.DayPlan.parse(tidied) != null || com.unoone.agent.life.StandingOrder.parse(tidied) != null ||
         com.unoone.agent.mail.MailAsk.parse(tidied) != null ||

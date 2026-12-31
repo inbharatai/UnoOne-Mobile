@@ -7,17 +7,17 @@
 
 [![Download the signed UnoOne Mobile Beta 1 APK for Android](brand/download-android.svg)](https://github.com/inbharatai/UnoOne-Mobile/releases/download/v0.13.0-beta.1/UnoOne-Mobile-0.13.0-beta.1-arm64.apk)
 
-**Beta 1 · Build 20** &nbsp; · &nbsp; [Release notes](https://github.com/inbharatai/UnoOne-Mobile/releases/tag/v0.13.0-beta.1) &nbsp; · &nbsp; [SHA-256](https://github.com/inbharatai/UnoOne-Mobile/releases/download/v0.13.0-beta.1/SHA256SUMS.txt) &nbsp; · &nbsp; [Test results](TESTING.md)
+**Beta 1 · Build 21** &nbsp; · &nbsp; [Release notes](https://github.com/inbharatai/UnoOne-Mobile/releases/tag/v0.13.0-beta.1) &nbsp; · &nbsp; [SHA-256](https://github.com/inbharatai/UnoOne-Mobile/releases/download/v0.13.0-beta.1/SHA256SUMS.txt) &nbsp; · &nbsp; [Test results](TESTING.md)
 
 [![UnoOne Mobile Community License 1.0](brand/license.svg)](LICENSE)
 
-[Install](#1-check-your-phone) · [SmartDeploy](#2-start-your-local-model) · [Voice](#3-save-a-detail-and-hear-a-reply) · [WhatsApp](#5-connect-your-whatsapp-self-chat) · [Gmail](#6-add-gmail-and-calendar) · [Videos](#watch-the-walkthroughs) · [Build](#build-and-test) · [Wiki](https://github.com/inbharatai/UnoOne-Mobile/wiki) · [Report a bug](https://github.com/inbharatai/UnoOne-Mobile/issues/new?template=bug.yml)
+[Install](#1-check-your-phone) · [SmartDeploy](#2-start-your-local-model) · [Voice](#3-save-a-detail-and-hear-a-reply) · [Web](#get-a-sourced-answer) · [WhatsApp](#5-connect-your-whatsapp-self-chat) · [Gmail](#6-add-gmail-and-calendar) · [Videos](#watch-the-walkthroughs) · [Build](#build-and-test) · [Wiki](https://github.com/inbharatai/UnoOne-Mobile/wiki) · [Report a bug](https://github.com/inbharatai/UnoOne-Mobile/issues/new?template=bug.yml)
 
 </div>
 
-UnoOne runs chat on your Android phone without a UnoOne account. Begin with a local model and reminders. Add offline voice, Gmail, Calendar or WhatsApp when you need them. Model downloads and connected services use the network.
+UnoOne runs chat on your Android phone without an UnoOne account. Begin with a local model and reminders. Add offline voice, Gmail, Calendar or WhatsApp when you need them. Model downloads and online lookups use the network. With the reader on, “Who is …?” can send a name to Wikipedia. Choose **Offline only** before asking about private matters.
 
-> **Already using the signed beta?** [Download Build 20](https://github.com/inbharatai/UnoOne-Mobile/releases/download/v0.13.0-beta.1/UnoOne-Mobile-0.13.0-beta.1-arm64.apk) and tap **Update**. Keep the existing installation. This version gives a locked phone time to retry a scheduled summary and makes it easier to check Android’s battery exemption. If Android reports a conflict, stop and check the package and signer before going further.
+> **Already using the signed beta?** [Download Build 21](https://github.com/inbharatai/UnoOne-Mobile/releases/download/v0.13.0-beta.1/UnoOne-Mobile-0.13.0-beta.1-arm64.apk) and tap **Update**. Keep the existing installation. This update improves headline requests and name lookups. It also gives a locked phone time to retry a scheduled summary. If Android reports a conflict, stop and check the package and signer before going further.
 
 **New here?** Start on a 64-bit ARM phone running Android 9 or later. Gemma 4 E2B needs at least 8 GB of RAM and a separate 2.59 GB download. Use unmetered Wi-Fi.
 
@@ -50,6 +50,17 @@ Use the official release APK and compare its SHA-256 with the published checksum
 
 **Returning after a restart?** If the file is installed but the model is off, open **Model status** and load it there. For automatic loading, tap **Review battery use**. Android may offer an app-specific prompt or **All apps → UnoOne Mobile → Don’t optimize**. On Xiaomi this can differ from the app’s own battery setting. Exemption can increase battery use. If a download paused, reconnect to Wi-Fi and reopen **Model status** before starting another transfer.
 
+### Which model should I use?
+
+| I want to… | Choose | What happens |
+| --- | --- | --- |
+| Chat, draft or plan on a phone | **Gemma 4 E2B** · default · 2.59 GB | Tap **Automatic model setup** on Home. E2B fits a smaller memory budget than the desktop models. SmartDeploy checks this phone before it starts. |
+| Try screen tasks | **GUI-Owl 1.5 4B** · experimental · 2.95 GB | Open **Model status → Planning profile**, select GUI-Owl and review the download on its card. Both model and vision files must verify. Startup checks available memory. Review each device permission separately. |
+| Add another spoken language | **Settings → Appearance & voice → Manage offline languages** | English is the baseline. Hindi, Bengali, Tamil, Telugu, Kannada and Malayalam have speech packs. These change speech support, not the chat model. |
+| Import another language model | [**UnoOne Power for Windows**](https://github.com/inbharatai/UnoOne-Power) | Power accepts compatible GGUF files. Mobile Beta 1 supports the two profiles above. |
+
+One profile runs at a time. Switching keeps your installed files. To return to everyday chat, select E2B and check the **Resident brain** line. GUI-Owl is optional and has not been verified on the release test phone.
+
 ## 3. Save a detail and hear a reply
 
 ![Example chat. Save the fact that your bicycle is teal, open a new conversation and ask about its color.](brand/conversation.svg)
@@ -59,6 +70,17 @@ Use the official release APK and compare its SHA-256 with the published checksum
 - **Hearing typed replies** — **Auto-speak is on by default** for new typed replies in the open chat. An earlier choice to switch it off is preserved. People nearby may hear them. Switch it off on Home before asking about private information. Conversations uses the same setting. **Stop reading** interrupts the current reply. **Read last reply** plays one answer manually. Long replies are read in parts, up to 2,400 characters.
 - **If UnoOne mishears you** — Let the cue finish and wait until the mic is listening. On **Settings → Appearance & voice**, enable **Review voice before sending** to edit mic input before tapping Send. A close match to a supported name or app can also show **Check what I heard**. Choosing a suggestion only fills an empty chat box. Check the wording and tap **Send** yourself.
 - **Accents** — On Android 12 or later, the **Microphone** picker also offers English regions for Android’s on-device recognizer. Availability depends on the phone and installed offline languages. Select **UnoOne offline** to return to the downloaded voice pack. Regional input and review apply to the mic button. For hands-free use, say *Hey Uno*, wait for the cue and ask your question. Stop commands and active approval prompts keep their usual behavior.
+
+### Get a sourced answer
+
+| Try saying or typing | What to expect |
+| --- | --- |
+| *Top 3 news* | Up to three Google News headlines with publishers in chat. Treat headlines as leads and check the original reports. |
+| *Who is Lachit Barphukan?* | With online reading enabled, UnoOne checks Wikipedia for the name and follows a confirmed title redirect. The answer includes a source link when a matching introduction is available. |
+| *Research solar energy* | A briefing using public headlines and background information, with source links. |
+| *Search Google for museums in Pune* | Opens Google Search in Chrome. Read the results in the browser. A browser launch cannot confirm an answer. |
+
+**Choose what goes online.** The in-app reader starts on and may send personal names to Wikipedia. Turn it off in **Settings → Advanced → Optional in-app research reader** to stop automatic name lookups. Use **Offline only** to block web lookups, including explicit searches. [Web guide and troubleshooting](https://github.com/inbharatai/UnoOne-Mobile/wiki/Web-lookups)
 
 ## 4. Try a two-minute reminder
 
@@ -141,11 +163,12 @@ For a debug APK, follow the [native build instructions](android-app/UnoOneAgent/
 
 | Check | Result |
 | --- | --- |
-| [Verified on a Xiaomi 14](TESTING.md) | Build 20 installed in place and matched the signed file. The existing Gemma 4 E2B file was verified and activated on CPU. Voice was ready and Auto-speak was on. |
+| [Verified on a Xiaomi 14](TESTING.md) | Build 21 installed over Build 20 and matched the signed file. The phone kept its E2B model, showed voice ready and had Auto-speak on. |
+| Current answers | “Top 3 news” returned three attributed Google News headlines. “Who is Lachit Barphukan?” found the Wikipedia biography under the spelling **Lachit Borphukan** and started reading it aloud. |
 | Local chat and voice | In beta testing, SmartDeploy downloaded and verified E2B. The tester heard **42** automatically and confirmed both a question about Gandhi and a question about today’s day. |
-| WhatsApp | The tester confirmed an 8 PM summary and a timed reminder in the self-chat. Android also showed the reminder. An earlier 8 AM summary timed out while locked. Build 20 adds the two-hour retry window and prevents repeat draft launches. |
+| WhatsApp | The tester confirmed an 8 PM summary and a timed reminder in the self-chat. Android also showed the reminder. An earlier 8 AM summary timed out while locked. The beta now allows a two-hour retry window and prevents repeat draft launches. |
 | [Offline emulator](TESTING.md#offline-first-run-and-update-checks) | Fresh setup, update in place, shared Auto-speak setting, regional input picker, unsupported-device guidance and two background reminders. Audio and the E2B model were unavailable in the emulator. |
-| Automated tests | **2,397 passed** across 11 debug modules, 14 skipped. **1,344 passed** for the signed variant’s app tests, two skipped. Zero failures. The suites overlap. |
+| Automated tests | **2,408 passed** across 11 debug modules, 14 skipped. **1,352 passed** for the signed variant’s app tests, two skipped. Zero failures. The suites overlap. |
 | Still to verify | A live morning retry after unlock, regional Android speech, Gmail sign-in and Calendar on this build. Other manufacturers and lower-memory devices also need testing. [Device checklist](android-app/UnoOneAgent/docs/BETA.md) |
 
 [Reproduce the checks](TESTING.md#reproduce-locally) · [GitHub Actions](https://github.com/inbharatai/UnoOne-Mobile/actions/workflows/checks.yml) · [Build differences](NOTICE.md) · [Roadmap](ROADMAP.md)

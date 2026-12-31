@@ -699,7 +699,7 @@ fun SettingsScreen(
                         reader = com.unoone.agent.privacy.OfflineOnly.readerEnabled(context)
                     })
                 }
-                Text("Off by default. Only for the legacy deep research tool: send terms to DuckDuckGo and read up to three pages. Say Research and a topic for Google News and Wikipedia. Ordinary searches use Chrome. Offline only blocks both.", style = MaterialTheme.typography.bodySmall)
+                Text("On by default. “Who is” and “Who was” can send a name to Wikipedia, including a personal name. The reader can also use DuckDuckGo and public pages. Turn this off to stop automatic name lookups. Explicit research uses Google News and Wikipedia. Offline only blocks web requests.", style = MaterialTheme.typography.bodySmall)
                 Spacer(modifier = Modifier.height(8.dp))
                 TextButton(onClick = onNavigateToLatency) { Text("Latency diagnostics and listening cue") }
                 SettingsSection(title = "Developer (opt-in)") {

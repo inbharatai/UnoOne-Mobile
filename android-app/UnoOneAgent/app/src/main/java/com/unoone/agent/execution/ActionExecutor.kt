@@ -325,7 +325,7 @@ class ActionExecutor(
                     else {
                         val headlines = com.unoone.agent.localbrain.RAGManager.fetchNewsTopStories(query)
                         if (headlines.isNullOrBlank()) {
-                            Result.Error("Google News did not return readable headlines. Ask me to search Google in Chrome instead.")
+                            Result.Error("I couldn’t get headlines from Google News after checking the feed. Try again or say “Search Google for today’s headlines” to open Chrome.")
                         } else {
                             val storyCount = headlines.lines().size - 1
                             val savedContent = "News round-up — '$query'\n\n"

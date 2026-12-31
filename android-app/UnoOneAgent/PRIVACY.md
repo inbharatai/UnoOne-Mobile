@@ -10,6 +10,9 @@ For a connected mailbox, UnoOne stores the address and server in app preferences
 
 ## When information leaves the app
 
+- The optional in-app research reader is on by default. Questions such as “Who is …?” and “Who was …?” can automatically send a name to English Wikipedia. A name can be private even if it looks like a public figure’s name. Turn the reader off under **Settings → Advanced** to stop automatic name queries. Some conversational lookups may also send search terms to DuckDuckGo and read public pages.
+- Explicit news requests can contact Google News. Public research can contact Google News and Wikipedia. Explicit Google searches open Chrome. Weather can send a place name or rounded coordinates to Open-Meteo. A failed connection to a public feed can be retried once with the same provider. Choose **Offline only** to block these web lookups.
+
 - Model and speech pack downloads contact their providers. Search, news, mail, sharing and other integrations can contact services or pass information to another app when you use them.
 - Selecting **Auto-send my updates to myself** permits recurring WhatsApp summaries. A summary may include reminder titles, calendar times and titles and the names of apps with recent notifications. There is no separate approval for each scheduled summary. If the phone is locked or Accessibility disconnects, UnoOne may still open WhatsApp up to two hours after the scheduled time. A local record of the slot, approval and launch attempt prevents repeat drafts. It contains no phone number or message text.
 - Selecting **Send each due reminder to my WhatsApp** also permits copying individual timed reminder titles. WhatsApp may open and receive the number and draft before UnoOne can check the self-chat. An unsent draft can remain visible. A sent message is handled by WhatsApp and can be seen on linked devices.
