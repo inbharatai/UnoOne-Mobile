@@ -37,6 +37,7 @@ internal object SelfSendLane {
     suspend fun send(context: Context, phone: PhoneControl, number: String, message: String,
         generation: Long = GlobalTaskCancellation.generation,
         consentCurrent: () -> Boolean = { true },
+        claimLaunch: () -> Boolean = { true },
         occurrenceCurrent: suspend () -> Boolean = { true }): Result<String> {
         val job = currentCoroutineContext()
         val approved = { job.ensureActive(); generation == GlobalTaskCancellation.generation && allowed(context, number) && consentCurrent() }
@@ -45,7 +46,10 @@ internal object SelfSendLane {
         if (duplicate) return Result.Error("Recent self-send attempt. Check WhatsApp before retrying.")
         if (!occurrenceCurrent()) return Result.Error("Reminder changed. Nothing was sent.")
         return dispatch(message, approved,
-            launch = { phone.sendWhatsAppMessage(number, message) },
+            launch = {
+                if (claimLaunch() && approved()) phone.sendWhatsAppMessage(number, message)
+                else Result.Error("This update is no longer available.")
+            },
             reserve = { approved() && occurrenceCurrent() },
             confirm = { draft -> withContext(Dispatchers.IO) {
                 phone.confirmSelfSend(draft, number, approved) { reserve(context, number, draft.prefilledText) }

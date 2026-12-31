@@ -62,10 +62,26 @@ class SelfDigestWorker(
             ?: return Result.failure()
         val generation = com.unoone.agent.core.runtime.GlobalTaskCancellation.generation
         val number = OwnerAutonomy.selfNumber(app)
+        if (!SelfSendLane.authorizedRecipient(app, number)) {
+            if (com.unoone.agent.privacy.OfflineOnly.isOn(app)) record("self_lane_blocked_by_offline_only")
+            return Result.success()
+        }
+        val grant = DigestWindow.begin(app, at, generation) ?: run {
+            record("slot_claimed_or_approval_changed")
+            return Result.success()
+        }
+        fun expired(): Result {
+            record("self_digest_window_expired")
+            notifySendFallback(app, EXPIRED)
+            return Result.success()
+        }
+        if (!DigestWindow.open(at, System.currentTimeMillis())) return expired()
         val power = app.getSystemService(android.os.PowerManager::class.java)
         val lock = app.getSystemService(android.app.KeyguardManager::class.java)
         fun readiness(): DigestReadiness = when {
             isStopped || generation != com.unoone.agent.core.runtime.GlobalTaskCancellation.generation ||
+                !DigestWindow.current(app, at, grant, generation) ||
+                !DigestWindow.open(at, System.currentTimeMillis()) ||
                 !currentSlot(at, System.currentTimeMillis(), java.time.ZoneId.systemDefault()) ||
                 !SelfSendLane.authorizedRecipient(app, number) -> DigestReadiness.BLOCKED
             !SelfSendLane.allowed(app, number) -> DigestReadiness.DISCONNECTED
@@ -73,6 +89,13 @@ class SelfDigestWorker(
             else -> DigestReadiness.READY
         }
         fun skipped(state: DigestReadiness): Result {
+            val now = System.currentTimeMillis()
+            if (DigestWindow.retryable(state, at, now)) {
+                record(if (state == DigestReadiness.LOCKED) "waiting_for_unlock" else "waiting_for_accessibility")
+                return Result.retry()
+            }
+            if (!DigestWindow.open(at, now) && DigestWindow.current(app, at, grant, generation) &&
+                SelfSendLane.authorizedRecipient(app, number)) return expired()
             when (state) {
                 DigestReadiness.BLOCKED -> if (com.unoone.agent.privacy.OfflineOnly.isOn(app)) {
                     record("self_lane_blocked_by_offline_only")
@@ -90,8 +113,9 @@ class SelfDigestWorker(
             return Result.success()
         }
 
-        // Stay inside the same cancellable attempt. No new work can outlive this preflight.
-        val initial = awaitDigestReadiness(inspect = ::readiness)
+        // Allow time for the first service connection. Later preflights yield to
+        // WorkManager so the device can sleep. Never request an unlock or wake lock.
+        val initial = if (runAttemptCount == 0) awaitDigestReadiness(inspect = ::readiness) else readiness()
         if (initial != DigestReadiness.READY) return skipped(initial)
         val dao = DatabaseProvider.getDatabase(app).localReminderDao()
         val now = System.currentTimeMillis()
@@ -159,18 +183,21 @@ class SelfDigestWorker(
         val beforeLaunch = readiness()
         if (beforeLaunch != DigestReadiness.READY) return skipped(beforeLaunch)
         return when (val sent = SelfSendLane.send(app, phone, number, text, generation,
-            consentCurrent = { readiness() == DigestReadiness.READY })) {
+            consentCurrent = { readiness() == DigestReadiness.READY },
+            claimLaunch = { DigestWindow.claim(app, at, grant, generation) })) {
             is ActionResult.Success -> {
                 record("self_whatsapp_send_pressed")
                 Result.success()
             }
             is ActionResult.Error -> {
-                record("self_whatsapp_unconfirmed")
                 // A draft or an uncertain click is not safe to replay, even if the
                 // calendar or reminder text would change on a later attempt.
-                if (canRetry(sent.message, inputData.getBoolean(RETRY, false))) {
-                    return retryBusyLane(at)
+                if (canRetry(sent.message, runAttemptCount > 0 || inputData.getBoolean(RETRY, false)) &&
+                    readiness() == DigestReadiness.READY) {
+                    record("self_lane_busy_retry_scheduled")
+                    return Result.retry()
                 }
+                record("self_whatsapp_unconfirmed")
                 notifySendFallback(app, sent.message, sent.message == com.unoone.agent.phonecontrol.ScreenAccess.DISCONNECTED)
                 Result.failure()
             }
@@ -192,7 +219,7 @@ class SelfDigestWorker(
                     NotificationCompat.Builder(app, "unoone_priority")
                         .setSmallIcon(android.R.drawable.ic_dialog_info)
                         .setContentTitle("UnoOne couldn't send your WhatsApp update")
-                        .setContentText(if (openSettings || text == DigestReadiness.LOCKED_NOTICE) text else "Check WhatsApp before retrying.")
+                        .setContentText(if (openSettings || text == DigestReadiness.LOCKED_NOTICE || text == EXPIRED) text else "Check WhatsApp before retrying.")
                         .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                         .apply {
                             if (openSettings) {
@@ -212,18 +239,6 @@ class SelfDigestWorker(
             } else false
         } catch (_: SecurityException) { false } catch (_: Exception) { false }
         if (!shown) record("fallback_notification_denied")
-    }
-
-    private fun retryBusyLane(at: Long): Result {
-        WorkManager.getInstance(applicationContext).enqueueUniqueWork(
-            slotName(at) + "_retry", ExistingWorkPolicy.KEEP,
-            OneTimeWorkRequestBuilder<SelfDigestWorker>()
-                .setInputData(androidx.work.workDataOf(SLOT_AT to at, RETRY to true))
-                .setInitialDelay(5, TimeUnit.MINUTES)
-                .build()
-        )
-        record("self_lane_busy_retry_scheduled")
-        return Result.success()
     }
 
     /** Calendar events and fresh arrivals for the next digest window — best-effort, data only.
@@ -266,7 +281,8 @@ class SelfDigestWorker(
     }
 
     companion object {
-        const val SETUP_TEXT = "Enter your own WhatsApp number with country code. Turn on updates to approve reminder and calendar summaries at 8 AM and 8 PM local time. Editing the number turns updates off. Requires Accessibility and a verified Message yourself chat. Check delivery in WhatsApp."
+        private const val EXPIRED = "The two-hour update window ended. No WhatsApp draft was opened."
+        const val SETUP_TEXT = "Enter your own WhatsApp number with country code. Turn on updates to approve reminder and calendar summaries at 8 AM and 8 PM local time. If locked or disconnected, UnoOne can retry for up to two hours before opening WhatsApp. Keep the phone unlocked for sending. Editing the number turns updates off. Requires Accessibility and a verified Message yourself chat. Check delivery in WhatsApp."
         const val MORNING_HOUR = 8
         const val EVENING_HOUR = 20
         private const val SLOT_WORK = "unoone_self_digest_slot"
@@ -321,6 +337,7 @@ class SelfDigestWorker(
                 ExistingWorkPolicy.KEEP,
                 OneTimeWorkRequestBuilder<SelfDigestWorker>()
                     .setInputData(androidx.work.workDataOf(SLOT_AT to at))
+                    .setBackoffCriteria(androidx.work.BackoffPolicy.LINEAR, 1, TimeUnit.MINUTES)
                     .setInitialDelay(delay, TimeUnit.MILLISECONDS)
                     .build()
             )

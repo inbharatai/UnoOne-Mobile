@@ -2,12 +2,12 @@
 
 ## Android 0.13.0 beta 1
 
-Build 19 is the signed ARM64 candidate. **Build 17 is the last version verified on the physical phone.** The build 19 package check verified the trusted signer, app ID, version, release settings, feature resources, E2B manifest and the alignment of all 21 ARM64 libraries.
+**Build 20 · Signed Android beta.** The APK verifier checked the trusted signing certificate, package ID, version, release settings, feature markers, E2B manifest and alignment of 21 ARM64 libraries. The phone ran the same APK as the release. The results below identify the builds tested.
 
-| Package check | Local candidate |
+| Package check | Signed release file |
 | --- | --- |
-| APK | `UnoOne-Mobile-0.13.0-beta.1-arm64.apk` · 97,444,231 bytes |
-| SHA-256 | `84b29c5b8ce3339d982462db71d86424aa98010cf9fc3cac9370df6fed465356` |
+| APK | `UnoOne-Mobile-0.13.0-beta.1-arm64.apk` · 97,444,275 bytes |
+| SHA-256 | `f485ee4221e8ec253c6b9ee48f1a66a492f4121fb08323de840fd52496ac92a5` |
 | Signing certificate SHA-256 | `93d80402f26520aba2527e69a1e1c706e10bdc02c560be87028275e1935e38cd` |
 
 The device run used one Xiaomi 14 with Android API 36, an ARM64 OS and unmetered Wi-Fi. It does not establish compatibility on lower-memory phones, other manufacturers or other Android releases.
@@ -24,7 +24,7 @@ The device run used one Xiaomi 14 with Android API 36, an ARM64 OS and unmetered
 | Build 16 | The offline voice decoder and microphone guidance changed. E2B loaded on CPU and the load check passed. A separate three-part planner test exposed a generic clarification when an email lacked a recipient. |
 | Build 17 · on-device test | The signed update preserved the model. Its installed SHA-256 matched the release file. The in-app CPU self-test passed all three checks in 17.14 seconds. Home reported offline model and voice ready. After reopening, “Write a short sentence about a blue boat” returned “A blue boat glides across the calm water.” Android retained notification and microphone access and scheduled the next 08:00 worker. |
 
-Build 19 adds the **Auto-speak** switch to Home and shares the existing setting with Conversations. It defaults to on for new users. An explicit off setting is preserved. Automated tests cover the toggle logic, visibility, thread changes, cancellation and chunking. Live automatic playback has not been verified on the phone.
+Build 19 adds the **Auto-speak** switch to Home and shares the existing setting with Conversations. It defaults to on for new users. An explicit off setting is preserved. Automated tests cover the toggle logic, visibility, thread changes, cancellation and chunking. On the Xiaomi, the tester heard the spoken answer to a typed question without pressing the speaker.
 
 The initial build used the restricted manifest. Build 15 includes the optional Android Accessibility service for everyone. Signer, native ARM64 alignment, non-debuggable status, marker, permission and service export state are checked by [the verifier](android-app/UnoOneAgent/scripts/verify_beta.py). Follow [the signed build guide](android-app/UnoOneAgent/BUILDING.md#verify-a-signed-beta). Device permissions, delivery and audible speech require separate checks.
 
@@ -52,29 +52,42 @@ A second, separate set used the same four synthetic voices at two speeds for 12 
 | Open WhatsApp | 7 |
 | Open Gmail | 5 |
 
-The three ambiguous Gmail results go to editing without an app suggestion. The final rules made no suggestions for 66 unrelated typed control phrases, including shorter names and compound requests. These examples helped tune the rules. A new speaker and an independent set of names could have different results. Suggestions require review and a separate Send. Regional Android recognition and microphone performance still need live testing.
+The three ambiguous Gmail results go to editing without an app suggestion. The final rules made no suggestions for 66 unrelated typed control phrases, including shorter names and compound requests. These examples helped tune the rules. A new speaker and an independent set of names could have different results. Suggestions require review and a separate Send. The two live microphone examples below cover one speaker. Regional Android recognition needs separate testing.
 
 ### Offline first-run and update checks
 
 A disposable Android API 36 emulator ran in airplane mode with no accounts, no microphone input and no speaker output. It used ARM translation on x86-64 and a 360 dp screen. It cannot qualify E2B inference on an ARM phone.
 
 1. A clean installation of a preliminary build 19 showed **Auto-speak** on. Off survived a restart. Enabling it from Conversations restored it on Home. A two-minute basil reminder appeared in Android’s notification records with the app in the background.
-2. The first run exposed an unclear runtime error and a cramped vault button. The revised, signed build above installed over the first copy. The installed APK matched its SHA-256. The vault opened and the earlier reminder remained visible with its delivery time. The button fit on one line.
+2. The first run exposed an unclear runtime error and a cramped vault button. The revised, signed build 19 installed over the first copy. The installed APK matched its SHA-256. The vault opened and the earlier reminder remained visible with its delivery time. The button fit on one line.
 3. Automatic setup explained why the translated environment was unsupported. No model file was downloaded. All seven on-device English choices were visible. English (India) remained selected after reopening Settings. The review switch changed state.
 4. A new one-minute garden reminder on the revised build appeared in Android’s notification records after pressing Home. No WhatsApp delivery was attempted. These checks establish notification creation, without testing sound or a locked physical device.
 
+5. During an overloaded cold boot on the translated emulator, Android recorded startup timeouts for multiple apps including UnoOne. Reopening UnoOne displayed its database recovery screen after the interrupted initialization. We preserved the recovery safeguards. Only this empty, disposable emulator profile was reset. **Do not reset an installation containing user data.** Recovery from an interrupted first launch remains an open edge case.
+6. On the subsequent clean build 20 run, the vault opened, Auto-speak defaulted to on and SmartDeploy explained the unsupported runtime without downloading the model. We saved a two-minute reminder and enabled notifications through Android’s prompt. Android recorded both that alert and a one-minute background reminder. Both delivery records remained after a cold restart.
+
 ### Phone checks
 
-During the earlier signed-device run, the model answered a fresh local description request after activation. It returned six words for a five-word prompt. The self-test reported a verified Send action and WhatsApp displayed the matching message as Read. A duplicate request was refused. Android scheduled the next morning worker. Neither a queued job nor a one-time self-test verifies both daily slots or a due-title delivery.
+| Test | Evidence |
+| --- | --- |
+| Build 19 · voice and CPU | The installed APK matched the local checksum. E2B loaded on CPU and passed all three planning checks in 15.07 seconds. The tester heard **42** automatically and confirmed that “Who is Mahatma Gandhi?” and “What is the day today?” both worked through the microphone. |
+| WhatsApp · tester report | The tester confirmed an evening summary and a scheduled reminder that reached both Android notifications and the self-chat. We did not repeat the live self-test. |
+| Morning summary · previous behavior | The device logged a locked screen four minutes after the scheduled time. The summary was skipped. Local phone alerts and WhatsApp reminder copies use separate workers. |
+| Build 20 · update | Android accepted the same-signer APK in place and its installed SHA-256 matched the release. One UnoOne beta package was present. Gemma 4 E2B reported **Active** on CPU after verification, with a load time of 5.16 seconds and a smoke check of 8.34 seconds. Home showed model and voice ready with Auto-speak on. The system still reported battery optimization, so automatic loading after a cold restart is unconfirmed. |
+| Build 20 · retry tests | Automated checks cover lock, reconnection, the two-hour deadline for both slots, stop, changes to approval and a repeated launch attempt. No new external message was sent for these tests. |
+
+**Limits.** A live locked-to-unlocked morning delivery on build 20 has not been observed. The tester’s evening report covers an earlier installation. Gmail sign-in and Calendar access were not reverified on the public APK. For critical events, use an independent alarm.
+
+During the earlier signed-device run, the model answered a fresh local description request after activation. It returned six words for a five-word prompt. The self-test reported a verified Send action and WhatsApp displayed the matching message as Read. A duplicate request was refused. Android scheduled the next morning worker. A queued job alone cannot establish delivery.
 
 | Local automated checks | Passed | Skipped | Failed |
 | --- | ---: | ---: | ---: |
-| Debug JVM, 11 modules | 2,393 | 14 | 0 |
-| Accessibility release app JVM | 1,340 | 2 | 0 |
+| Debug JVM, 11 modules | 2,397 | 14 | 0 |
+| Accessibility release app JVM | 1,344 | 2 | 0 |
 
 The suites overlap. Two tests in each suite need the optional private recall table. The public build excludes that table and tests its fallback. Twelve other debug tests depend on external vault interoperability fixtures that were unavailable.
 
-The final planning check requests a summary, checks an app-opening proposal and asks for a missing recipient. The last check uses a safe clarification. None of the three actions is executed. The phone’s battery exemption and calendar permission were off. Allow time for the installed-model inventory to refresh after an update or self-test. The code checks below cover older source and remain for comparison. Use the [current build and verification commands](android-app/UnoOneAgent/BUILDING.md#verify-a-signed-beta) for the signed package.
+The final planning check requests a summary, checks an app-opening proposal and asks for a missing recipient. The last check uses a safe clarification. None of the three actions is executed. Battery exemption and Calendar were off in the earlier test. Allow time for the installed-model inventory to refresh after an update or self-test. The code checks below cover older source and remain for comparison. Use the [current build and verification commands](android-app/UnoOneAgent/BUILDING.md#verify-a-signed-beta) for the signed package.
 
 ## Previous source verification
 

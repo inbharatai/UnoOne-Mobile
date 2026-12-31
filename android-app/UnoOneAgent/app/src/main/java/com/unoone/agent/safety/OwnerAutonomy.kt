@@ -21,6 +21,7 @@ object OwnerAutonomy {
     private const val PREFS = "unoone_owner_autonomy"
     private const val KEY_FULL = "full_autonomy"
     private const val KEY_SELF_ENABLED = "self_updates_enabled"
+    private const val KEY_DIGEST_GRANT = "digest_approval"
     private const val KEY_DUE_CONSENT = "due_whatsapp_consent"
     private const val KEY_SELF_NUMBER = "self_whatsapp_number"
 
@@ -43,7 +44,7 @@ object OwnerAutonomy {
         val changed = number.isEmpty() || number != selfNumber(context)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit(commit = true) {
             putString(KEY_SELF_NUMBER, number)
-            if (changed) remove(KEY_APPROVED).remove(KEY_DUE_CONSENT).putBoolean(KEY_SELF_ENABLED, false)
+            if (changed) remove(KEY_APPROVED).remove(KEY_DIGEST_GRANT).remove(KEY_DUE_CONSENT).putBoolean(KEY_SELF_ENABLED, false)
         }
     }
 
@@ -55,8 +56,19 @@ object OwnerAutonomy {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit(commit = true) {
             putString(KEY_APPROVED, recipient)
             putBoolean(KEY_SELF_ENABLED, recipient != null)
-            if (recipient == null) remove(KEY_DUE_CONSENT)
+            if (recipient == null) remove(KEY_DIGEST_GRANT).remove(KEY_DUE_CONSENT)
         }
+    }
+
+    // Bind a deferred summary to the approval in force at its first attempt.
+    // Migrate existing opt-ins lazily. A disable/re-enable never revives a pending draft.
+    @Synchronized
+    internal fun digestGrant(context: Context): String? {
+        if (!selfUpdatesEnabled(context)) return null
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        prefs.getString(KEY_DIGEST_GRANT, null)?.let { return it }
+        val token = java.util.UUID.randomUUID().toString()
+        return token.takeIf { prefs.edit().putString(KEY_DIGEST_GRANT, it).commit() }
     }
 
     // Separate opt-in. Existing approval for two daily summaries never enables

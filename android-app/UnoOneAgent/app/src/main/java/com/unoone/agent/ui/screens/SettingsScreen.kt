@@ -401,7 +401,7 @@ fun SettingsScreen(
                 TextButton(onClick = { openSetting(com.unoone.agent.PermissionManager.getAppSettingsIntent(context)) }) { Text("App permissions and notifications") }
                 TextButton(onClick = { openSetting(android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                     .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)) }) { Text("Reminder notifications") }
-                Text("Allow battery use for automatic model loading. Background start can help scheduled checks on some phones.")
+                Text("Automatic model loading requires Android’s battery exemption. It may increase battery use. On Xiaomi, app battery settings and Android’s exemption can differ. Background start can help scheduled checks.")
                 TextButton(onClick = { openSetting(com.unoone.agent.PermissionManager.getBatteryOptimizationIntent(context)) }) { Text("Battery optimization") }
                 com.unoone.agent.PermissionManager.getAutostartIntent(context)?.let { target ->
                     TextButton(onClick = { openSetting(target) }) { Text("Allow background start") }

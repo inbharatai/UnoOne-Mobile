@@ -1,6 +1,6 @@
 # UnoOne Mobile · Signed beta device checklist
 
-**0.13.0-beta.1 · Build 19 · Android 9+ · ARM64**
+**0.13.0-beta.1 · Build 20 · Android 9+ · ARM64**
 
 Use the same signed APK for everyone. Its package is `com.unoone.agent.beta`. A second installation or a private unlock code is unnecessary. Each person chooses which Android permissions and accounts to connect. The [setup guide](../../../README.md#1-check-your-phone) and [test record](../../../TESTING.md) cover the current package.
 

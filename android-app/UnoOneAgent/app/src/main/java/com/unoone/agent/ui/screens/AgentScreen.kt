@@ -755,7 +755,7 @@ fun AgentScreen(
                         }
                     }
                     if (isAgentEnabled && batteryExempt == false && modelMissing) {
-                        Text("For automatic loading after reopening, choose All apps → UnoOne Mobile → Don’t optimize in Battery optimization. This can increase battery use.",
+                        Text("Android is still optimizing UnoOne. To reload your model automatically, allow background battery use in the Android prompt or choose All apps → UnoOne Mobile → Don’t optimize. This may use more battery. You can also load manually.",
                             style = MaterialTheme.typography.bodySmall)
                         TextButton(onClick = {
                             runCatching {

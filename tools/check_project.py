@@ -60,7 +60,7 @@ def main():
                  '.github/ISSUE_TEMPLATE/bug.yml', '.github/ISSUE_TEMPLATE/feature.yml',
                  'packages/android-vault-jni/src/lib.rs', 'Cargo.lock']:
         check((ROOT / name).is_file(), f'Missing {name}')
-    for name in ('unoone-mobile.svg', 'social.svg', 'header.svg', 'license.svg'):
+    for name in ('unoone-mobile.svg', 'social.svg', 'header.svg', 'license.svg', 'download-android.svg'):
         ElementTree.parse(ROOT / 'brand' / name)
     for name in ('smartdeploy.svg', 'conversation.svg', 'reminder-route.svg'):
         svg = ElementTree.parse(ROOT / 'brand' / name)

@@ -75,7 +75,7 @@ def check_apk(apk, variant, certificate, kit):
     public = variant == "public-beta"
     with_service = public or variant == "accessibility"
     package = "com.unoone.agent.beta" if public else "com.unoone.agent"
-    code = 19 if public else 13
+    code = 20 if public else 13
     version = "0.13.0-beta.1" if public else "0.12.0-beta" + ("-accessibility" if with_service else "")
     require(f"package: name='{package}' versionCode='{code}' versionName='{version}'" in badging,
             "Wrong app, build number or variant")

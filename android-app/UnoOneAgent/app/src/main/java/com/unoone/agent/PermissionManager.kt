@@ -52,6 +52,11 @@ object PermissionManager {
     }
 
     fun getBatteryOptimizationIntent(context: Context): Intent {
+        if (!isIgnoringBatteryOptimizations(context)) {
+            val request = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                "package:${context.packageName}".toUri())
+            if (request.resolveActivity(context.packageManager) != null) return request
+        }
         return Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
     }
 

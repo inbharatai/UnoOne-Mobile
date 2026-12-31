@@ -3,19 +3,23 @@
 
 <img src="brand/header.svg" width="100%" alt="UnoOne Mobile by InBharat AI — Voice, memory and reminders on Android" />
 
-**Ask on your phone. Save a detail. Get a reminder when it matters.**
+**Ask a question aloud. Remember a detail across chats. Get a reminder while you work.**
+
+[![Download the signed UnoOne Mobile Beta 1 APK for Android](brand/download-android.svg)](https://github.com/inbharatai/UnoOne-Mobile/releases/download/v0.13.0-beta.1/UnoOne-Mobile-0.13.0-beta.1-arm64.apk)
+
+**Beta 1 · Build 20** &nbsp; · &nbsp; [Release notes](https://github.com/inbharatai/UnoOne-Mobile/releases/tag/v0.13.0-beta.1) &nbsp; · &nbsp; [SHA-256](https://github.com/inbharatai/UnoOne-Mobile/releases/download/v0.13.0-beta.1/SHA256SUMS.txt) &nbsp; · &nbsp; [Test results](TESTING.md)
 
 [![UnoOne Mobile Community License 1.0](brand/license.svg)](LICENSE)
 
-[Setup](#1-check-your-phone) · [SmartDeploy](#2-start-your-local-model) · [WhatsApp](#5-connect-your-whatsapp-self-chat) · [Gmail](#6-add-gmail-and-calendar) · [Videos](#watch-the-walkthroughs) · [Build](#build-and-test) · [Wiki](https://github.com/inbharatai/UnoOne-Mobile/wiki) · [Report a bug](https://github.com/inbharatai/UnoOne-Mobile/issues/new?template=bug.yml)
+[Install](#1-check-your-phone) · [SmartDeploy](#2-start-your-local-model) · [Voice](#3-save-a-detail-and-hear-a-reply) · [WhatsApp](#5-connect-your-whatsapp-self-chat) · [Gmail](#6-add-gmail-and-calendar) · [Videos](#watch-the-walkthroughs) · [Build](#build-and-test) · [Wiki](https://github.com/inbharatai/UnoOne-Mobile/wiki) · [Report a bug](https://github.com/inbharatai/UnoOne-Mobile/issues/new?template=bug.yml)
 
 </div>
 
-> **[Download UnoOne Mobile Beta 1 for Android](https://github.com/inbharatai/UnoOne-Mobile/releases/download/v0.13.0-beta.1/UnoOne-Mobile-0.13.0-beta.1-arm64.apk)** · Signed ARM64 APK · 97.4 MB · [Release notes](https://github.com/inbharatai/UnoOne-Mobile/releases/tag/v0.13.0-beta.1) · [SHA-256](https://github.com/inbharatai/UnoOne-Mobile/releases/download/v0.13.0-beta.1/SHA256SUMS.txt)
->
-> Android 9+ · 8 GB RAM minimum for Gemma 4 E2B · The 2.59 GB model downloads separately over Wi-Fi.
+UnoOne runs chat on your Android phone without a UnoOne account. Begin with a local model and reminders. Add offline voice, Gmail, Calendar or WhatsApp when you need them. Model downloads and connected services use the network.
 
-UnoOne runs local chat on your Android phone. No UnoOne account is required. You can start with text and reminders, then add speech, calendar access, Gmail or WhatsApp individually. Model downloads and connected services use the network.
+> **Already using the signed beta?** [Download Build 20](https://github.com/inbharatai/UnoOne-Mobile/releases/download/v0.13.0-beta.1/UnoOne-Mobile-0.13.0-beta.1-arm64.apk) and tap **Update**. Keep the existing installation. This version gives a locked phone time to retry a scheduled summary and makes it easier to check Android’s battery exemption. If Android reports a conflict, stop and check the package and signer before going further.
+
+**New here?** Start on a 64-bit ARM phone running Android 9 or later. Gemma 4 E2B needs at least 8 GB of RAM and a separate 2.59 GB download. Use unmetered Wi-Fi.
 
 | [![Auto-speak and the SmartDeploy button on Home](brand/beta-home.png)](brand/beta-home.png) | [![India English and review before sending in Settings](brand/beta-voice.png)](brand/beta-voice.png) | [![Water basil reminder with Android delivery time](brand/beta-reminders.png)](brand/beta-reminders.png) |
 | :---: | :---: | :---: |
@@ -44,7 +48,7 @@ Use the official release APK and compare its SHA-256 with the published checksum
 
 **Setup unavailable?** Check **Model status** before trying another download. SmartDeploy checks the runtime and installed memory before starting an automatic transfer. An incompatible processor or too little installed RAM needs a different device. For a network interruption, reconnect to unmetered Wi-Fi. A low free-memory warning can clear after closing other apps. Accessibility is optional for local chat.
 
-**Returning after a restart?** If the file is installed but the model is off, open **Model status** and load it there. For automatic loading, review **Battery optimization → All apps → UnoOne Mobile → Don’t optimize**. This can increase battery use. If a download paused, reconnect to Wi-Fi and reopen **Model status** before starting another transfer.
+**Returning after a restart?** If the file is installed but the model is off, open **Model status** and load it there. For automatic loading, tap **Review battery use**. Android may offer an app-specific prompt or **All apps → UnoOne Mobile → Don’t optimize**. On Xiaomi this can differ from the app’s own battery setting. Exemption can increase battery use. If a download paused, reconnect to Wi-Fi and reopen **Model status** before starting another transfer.
 
 ## 3. Save a detail and hear a reply
 
@@ -75,6 +79,10 @@ The signed beta includes these options for everyone. Each person uses their own 
 3. Enable **Auto-send my updates to myself** only if you want summaries at **8 AM and 8 PM** local time. They may include reminders, calendar titles and times, and names of apps with recent notifications.
 4. Tap **Test my WhatsApp setup**, check the last four digits and confirm **Send one test**. Keep the phone unlocked and WhatsApp in front. **Wait five seconds without pressing Send.** UnoOne checks the English *Message yourself* label, the chat title and the exact draft before it presses Send.
 5. Check the actual bubble and receipt in WhatsApp. To copy each eligible reminder title when due, also turn on **Send each due reminder to my WhatsApp**. Linked devices may display these messages.
+
+**If the phone is locked at 8**
+
+For a morning or evening summary, UnoOne checks again for up to two hours after the scheduled time. For example, a missed 8 AM check can still run before 10 AM if Android schedules a retry while the phone is unlocked and Accessibility is connected. UnoOne never unlocks the phone. The window closes as soon as UnoOne attempts to open WhatsApp. Check any draft yourself. The separate due-reminder copy has a shorter window, and Android alerts work independently. Use a separate alarm for critical deadlines.
 
 **To stop**, switch off individual copies or disable daily updates to revoke both. Editing the number also revokes both approvals. You can revoke Accessibility in Android Settings. A draft may remain if verification fails. Never retry an uncertain send without checking WhatsApp first. Identical recent attempts can be blocked for two hours.
 
@@ -121,15 +129,24 @@ bash tools/check_android.sh
 
 For a debug APK, follow the [native build instructions](android-app/UnoOneAgent/BUILDING.md#build-a-development-apk). Use a separate test phone. Stop at a signing conflict and keep the existing installation and data intact.
 
+## After an update
+
+| What you see | What to do |
+| --- | --- |
+| **Model not loaded** | Check the installed file in **Model status**. A verified model can be loaded without another download. Android may still restrict automatic startup. |
+| **Optional device control is off** | For automatic self-chat only, check **Accessibility connected** in UnoOne. Android can disconnect a service during an update even if its switch looks on. Review the permission and switch it off and back on if you still want it. |
+| **Local data recovery required** | Close safely and preserve the installation. Avoid uninstalling, clearing storage or replacing keys. [Report the startup issue](https://github.com/inbharatai/UnoOne-Mobile/issues/new?template=bug.yml) with your model and Android version. Never attach a database or account details. |
+
 ## What we’ve verified
 
 | Check | Result |
 | --- | --- |
-| [Signed Android beta](TESTING.md) | One Xiaomi 14. E2B downloaded, resumed and loaded. Local replies, a saved fact and an Android reminder worked. Build 17 kept the installed model and passed all three planning checks on CPU. |
-| WhatsApp | One self-test reached **Message yourself**. UnoOne reported pressing Send and WhatsApp showed **Read**. The two daily slots and a due-title copy still need a full run on this signed build. |
+| [Verified on a Xiaomi 14](TESTING.md) | Build 20 installed in place and matched the signed file. The existing Gemma 4 E2B file was verified and activated on CPU. Voice was ready and Auto-speak was on. |
+| Local chat and voice | In beta testing, SmartDeploy downloaded and verified E2B. The tester heard **42** automatically and confirmed both a question about Gandhi and a question about today’s day. |
+| WhatsApp | The tester confirmed an 8 PM summary and a timed reminder in the self-chat. Android also showed the reminder. An earlier 8 AM summary timed out while locked. Build 20 adds the two-hour retry window and prevents repeat draft launches. |
 | [Offline emulator](TESTING.md#offline-first-run-and-update-checks) | Fresh setup, update in place, shared Auto-speak setting, regional input picker, unsupported-device guidance and two background reminders. Audio and the E2B model were unavailable in the emulator. |
-| Automated tests | **2,393 passed** across 11 debug modules, 14 skipped. **1,340 passed** for the signed variant’s app tests, two skipped. Zero failures. The suites overlap. |
-| Still to verify | Build 19 on a physical phone, including audible Auto-speak, regional input, scheduled delivery, Gmail login and Calendar. Other manufacturers and lower-memory devices also need testing. [Device checklist](android-app/UnoOneAgent/docs/BETA.md) |
+| Automated tests | **2,397 passed** across 11 debug modules, 14 skipped. **1,344 passed** for the signed variant’s app tests, two skipped. Zero failures. The suites overlap. |
+| Still to verify | A live morning retry after unlock, regional Android speech, Gmail sign-in and Calendar on this build. Other manufacturers and lower-memory devices also need testing. [Device checklist](android-app/UnoOneAgent/docs/BETA.md) |
 
 [Reproduce the checks](TESTING.md#reproduce-locally) · [GitHub Actions](https://github.com/inbharatai/UnoOne-Mobile/actions/workflows/checks.yml) · [Build differences](NOTICE.md) · [Roadmap](ROADMAP.md)
 

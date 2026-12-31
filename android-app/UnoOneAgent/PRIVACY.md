@@ -11,12 +11,14 @@ For a connected mailbox, UnoOne stores the address and server in app preferences
 ## When information leaves the app
 
 - Model and speech pack downloads contact their providers. Search, news, mail, sharing and other integrations can contact services or pass information to another app when you use them.
-- Selecting **Auto-send my updates to myself** permits recurring WhatsApp summaries. A summary may include reminder titles, calendar times and titles and the names of apps with recent notifications. There is no separate approval for each scheduled summary.
+- Selecting **Auto-send my updates to myself** permits recurring WhatsApp summaries. A summary may include reminder titles, calendar times and titles and the names of apps with recent notifications. There is no separate approval for each scheduled summary. If the phone is locked or Accessibility disconnects, UnoOne may still open WhatsApp up to two hours after the scheduled time. A local record of the slot, approval and launch attempt prevents repeat drafts. It contains no phone number or message text.
 - Selecting **Send each due reminder to my WhatsApp** also permits copying individual timed reminder titles. WhatsApp may open and receive the number and draft before UnoOne can check the self-chat. An unsent draft can remain visible. A sent message is handled by WhatsApp and can be seen on linked devices.
 - Turn off the individual switch to stop future copies or disable self-updates to revoke both approvals. Changing the configured number also revokes approval. These controls cannot retract drafts or messages already passed to WhatsApp.
 
 ## Access controls
 
 Grant microphone access for speech, notification permission for alerts, and calendar read access for schedule information. Notification intake is a separate opt-in. Android Accessibility can read and act on visible screens for supported tasks, including approved self-updates. Enable it only if you understand the access it grants. Disable it through Android Settings at any time.
+
+Choosing **Review battery use** can open Android’s request to allow background activity. Accepting is optional and can increase power use. You can still load the model manually. Review or revoke the exemption in Android battery settings.
 
 Review saved items in UnoOne, notification visibility in Android and self-chat history in WhatsApp separately. Keep any diagnostics or backups private. Clearing app storage or uninstalling can permanently remove local data and keys. Neither action is needed for a normal same-signer update.

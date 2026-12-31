@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="412" height="76" viewBox="0 0 412 76" role="img" aria-labelledby="title">
+  <title id="title">Download for Android · Signed ARM64 APK</title>
+  <defs>
+    <linearGradient id="button" x2="1" y2=".25">
+      <stop stop-color="#4922AD"/><stop offset="1" stop-color="#673DD4"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="410" height="74" rx="18" fill="url(#button)" stroke="#AA91FF" stroke-width="1.5"/>
+  <g fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M42 21v22m-9-9 9 9 9-9M28 45v8h28v-8"/>
+    <path d="m367 30 8 8-8 8"/>
+  </g>
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <text x="80" y="34" font-weight="700" font-size="22" fill="white">Download for Android</text>
+    <text x="80" y="56" font-weight="500" font-size="15" fill="#F1EBFF">Signed APK  ·  ARM64  ·  Android 9+</text>
+  </g>
+</svg>
