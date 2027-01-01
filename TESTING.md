@@ -2,7 +2,7 @@
 
 ## Android 0.13.0 beta 3
 
-**Build 23 · Xiaomi 14, Android 16, ARM64.** The release checker verifies the signing certificate, package ID, release settings, manifest, 22 native libraries and all three recognition assets. Android installed and opened the full app. The installed base APK matched the 166,580,545-byte release file with SHA-256 `e6519527a795fb82935edea9d60d0f486ee0974380d83d144417a4f755a54054`. On the Xiaomi 14, SmartDeploy downloaded, verified and activated Gemma 4 E2B. After the English pack downloaded, UnoOne ran its recognition and playback checks and reported “English is ready for offline conversations.” Tapping the microphone opened the Android audio permission prompt.
+**Build 23 · Xiaomi 14, Android 16, ARM64.** The release checker verifies the signing certificate, package ID, release settings, manifest, 22 native libraries and all three recognition assets. Android installed and opened the full app. The installed base APK matched the 166,580,545-byte release file with SHA-256 `e6519527a795fb82935edea9d60d0f486ee0974380d83d144417a4f755a54054`. On the Xiaomi 14, SmartDeploy downloaded, verified and activated Gemma 4 E2B. After the English pack downloaded, UnoOne ran its recognition and playback checks and reported “English is ready for offline conversations.” The owner granted microphone access. Home showed “Offline model + voice ready”, and a question and reply appeared in the chat. The owner reported that the live interaction was fast. This is a user observation on one phone.
 
 The test harness loaded the APK’s Kotlin PCM converter, TinyASR JNI library, English and Hindi models, Silero VAD and transcript parser on the phone through ADB.
 
@@ -13,11 +13,15 @@ The test harness loaded the APK’s Kotlin PCM converter, TinyASR JNI library, E
 | English, synthetic commands | 96 | 74 exact matches |
 | English, synthetic names | 96 | 63 exact matches, one empty transcript |
 
-The phone returned an empty transcript for two seconds of silence. The harness passed the transcript “What is the day today?” to UnoOne’s local date handler. It returned “Today is Friday, 1 January 2027.” The English VITS voice synthesized the answer at 22,050 Hz and Android AudioTrack played all 97,840 frames. The test used recorded input and code loaded from the signed APK. Live microphone capture, wake detection and open-ended chat require separate checks.
+The phone returned an empty transcript for two seconds of silence. The harness passed the transcript “What is the day today?” to UnoOne’s local date handler. It returned “Today is Friday, 1 January 2027.” The English VITS voice synthesized the answer at 22,050 Hz and Android AudioTrack played all 97,840 frames. The test used recorded input and code loaded from the signed APK. The recording test measures recognition and playback. Hands-free wake reliability and live conversation latency still need separate measurements.
 
 The five debug modules ran 2,146 tests with 2,144 passing, two skipped and zero failures. The signed variant’s app unit suite also passed 1,358 tests with two skipped and zero failures. These suites overlap. Android instrumentation tests compiled.
 
-## Android 0.13.0 beta 2
+## Earlier releases
+
+The results below describe earlier builds and their original speech engines. The Beta 3 TinyASR results appear above.
+
+### Android 0.13.0 beta 2
 
 **Build 22 · Signed Android beta.** The APK verifier checked the trusted signing certificate, package ID, version, release settings, feature markers, E2B manifest and alignment of 21 ARM64 libraries. The phone ran the same APK as the release. The results below identify the builds tested.
 
@@ -47,9 +51,9 @@ The initial build used the restricted manifest. Build 15 includes the optional A
 
 After microphone permission was granted, the tester heard the correct date on build 15. The tester also reported a recognition error between “day” and “eight.” Build 16 shows when microphone access is missing, considers up to four English recognition paths and finishes the last audio chunk before reading the transcript.
 
-### Speech recognition comparison
+### Earlier speech recognition comparison
 
-A local desktop run used the same pinned English transducer and Sherpa-ONNX 1.13.3. Four synthetic voices (two Indian English, two US English) read 12 short prompts at two speeds. The test compared the earlier single-path decoder to four paths with 240 ms of trailing silence and an explicit end of input.
+This historical desktop test used the English recognizer from the earlier build. Four synthetic voices (two Indian English, two US English) read 12 short prompts at two speeds. The test compared the earlier single-path decoder to four paths with 240 ms of trailing silence and an explicit end of input.
 
 | Exact matches out of 96 | Earlier | Updated |
 | --- | ---: | ---: |
@@ -183,6 +187,6 @@ To run from a fresh clone without Gradle reusing test outputs, follow the SDK se
 
 ## What still needs a device
 
-Use a fresh compatible test phone for initial setup, interrupted downloads, voice packs, permissions, low storage, process restarts, reminder timing and an upgrade. Test notification delivery separately from any optional external copy. Never treat a local test result or a prepared draft as proof of a delivered message.
+Repeat setup and live voice tests across more phones. Check interrupted downloads, voice packs, permissions, low storage, process restarts, reminder timing and an in-place upgrade from Beta 2. Test notification delivery separately from any optional external copy. Never treat a local test result or a prepared draft as proof of a delivered message.
 
 [Report a reproducible bug](https://github.com/inbharatai/UnoOne-Mobile/issues/new?template=bug.yml) · [Report a vulnerability privately](SECURITY.md)

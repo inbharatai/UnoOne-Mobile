@@ -4,20 +4,9 @@ import android.content.Context
 import androidx.core.content.edit
 
 /**
- * 2026-11-15 owner cure: "the Listen tab says Listening and when I talk NOTHING happens".
- * Root cause, witnessed on the device: this phone has NO offline Sherpa ASR model (the
- * speech leaves are empty stubs) and `allowSystemSttFallback` was false everywhere with no
- * Settings surface — so every tap to Listen captured the intent, then refused with an error
- * the ViewModel only logged. Owner law: every command must work by voice too.
- *
- * This policy defaults the emergency on-device system recognizer ON (persisted
- * "voice_fallback/system_stt"). The recognizer is AndroidSttEngine — API 31+
- * `createOnDeviceSpeechRecognizer` + `EXTRA_PREFER_OFFLINE=true`: no cloud recognizer is
- * ever created, so the "no cloud fallback" promise stays intact. The engage is ANNOUNCED —
- * the first spoken cue says the phone's built-in recognition is in use because the fully
- * offline model is not installed yet, so the user is never silently moved off the
- * offline-first lane. Installing the Sherpa ASR model restores the fully offline path
- * automatically (the fallback engages only when the offline engine is absent).
+ * TinyASR handles UnoOne offline speech. When that engine is unavailable, the
+ * announced fallback can use Android's on-device recognizer on supported API 31+
+ * phones. The preference defaults to enabled and respects the user's choice.
  */
 object SystemSttFallbackPolicy {
     private const val PREFS = "voice_fallback"

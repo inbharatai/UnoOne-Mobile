@@ -21,7 +21,14 @@ UnoOne runs chat on your Android phone without an UnoOne account. Begin with a l
 >
 > After an update or a force stop, check **Android Settings → Accessibility → Downloaded apps → UnoOne Mobile** if you use WhatsApp automation. Android can turn the service off. Review screen access before reconnecting.
 
-**What’s new in Beta 3?** The full Android assistant now uses TinyASR for offline speech recognition. The microphone and hands-free commands share one recognizer. You can still type, hear replies, save notes, set reminders and choose which services to connect.
+**What’s new in Beta 3?** UnoOne Mobile now uses TinyASR for offline speech recognition. The full app includes local chat, notes, reminders, memory and optional connections to Gmail, Calendar and WhatsApp.
+
+| Speech feature | How it works |
+| --- | --- |
+| Speech to text | TinyASR runs on the phone. The microphone and hands-free commands use the same offline recognizer. |
+| Speech to speech | UnoOne processes the transcript locally for offline requests. The English VITS voice reads the answer aloud. |
+| Wake word | The English pack adds **Hey Uno** detection and the pronunciation dictionary. |
+| Languages | English is ready for offline conversations. Hindi recognition is bundled for testing. Hindi speech output and other voice packs are still in testing. |
 
 **New here?** Start on a 64-bit ARM phone running Android 9 or later. Gemma 4 E2B needs at least 8 GB of RAM and a separate 2.59 GB download. Use unmetered Wi-Fi.
 
@@ -60,7 +67,7 @@ Use the official release APK and compare its SHA-256 with the published checksum
 | --- | --- | --- |
 | Chat, draft or plan on a phone | **Gemma 4 E2B** · default · 2.59 GB | Tap **Automatic model setup** on Home. E2B fits a smaller memory budget than the desktop models. SmartDeploy checks this phone before it starts. |
 | Try screen tasks | **GUI-Owl 1.5 4B** · experimental · 2.95 GB | Open **Model status → Planning profile**, select GUI-Owl and review the download on its card. Both model and vision files must verify. Startup checks available memory. Review each device permission separately. |
-| Add another spoken language | **Settings → Appearance & voice → Manage offline languages** | English is available for offline voice. Hindi recognition is included for testing. The Hindi voice pack and other languages are still in testing. |
+| Check offline voice availability | **Settings → Appearance & voice → Manage offline languages** | English is available for offline voice. Hindi recognition is included for testing. The Hindi voice pack and other languages are still in testing. |
 | Import another language model | [**UnoOne Power for Windows**](https://github.com/inbharatai/UnoOne-Power) | Power accepts compatible GGUF files. Mobile Beta 3 supports the two profiles above. |
 
 One profile runs at a time. Switching keeps your installed files. **[Help test GUI-Owl](https://github.com/inbharatai/UnoOne-Mobile/wiki/Testing-GUI-Owl)** on a spare or non-sensitive screen. Return to E2B for everyday use and check **Resident brain**.
@@ -167,7 +174,7 @@ For a debug APK, follow the [native build instructions](android-app/UnoOneAgent/
 
 | Check | Result |
 | --- | --- |
-| [TinyASR on Xiaomi 14](TESTING.md) | The installed app activated Gemma 4 E2B and passed the English offline voice checks. The signed APK’s recognizer processed 240 test recordings on the phone. UnoOne’s date handler answered a recorded question and the English voice played the answer through Android audio. |
+| [TinyASR on Xiaomi 14](TESTING.md) | The signed app activated Gemma 4 E2B and passed the English offline voice checks. The phone owner confirmed a responsive live voice exchange. A separate test ran 240 recordings on the phone and played UnoOne’s spoken answer to a date question. |
 | [Earlier app upgrade](TESTING.md) | Build 22 installed over Build 21 and matched the signed APK. With battery optimization on, the existing E2B model and voice became ready automatically on both cold app starts. |
 | Web lookups · Build 21 | “Top 3 news” returned three attributed Google News headlines. “Who is Lachit Barphukan?” found the Wikipedia biography under the spelling **Lachit Borphukan** and started reading it aloud. |
 | Local chat and voice · earlier builds | In beta testing, SmartDeploy downloaded and verified E2B. The tester heard **42** automatically and confirmed both a question about Gandhi and a question about today’s day. |

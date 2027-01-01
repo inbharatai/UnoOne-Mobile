@@ -24,8 +24,7 @@ object RuleBasedParser {
         }
 
     /**
-     * Conservative speech-recognition aliases for Chrome. The final consonant and vowel are often
-     * lost by the small offline English transducer ("crome", "crohm", "crope"). Require an
+     * Conservative speech-recognition aliases for Chrome ("crome", "crohm", "crope"). Require an
      * explicit launch verb, so an unrelated mention of a crop never opens a browser.
      */
     private fun isSpokenChromeLaunch(value: String): Boolean =

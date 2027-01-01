@@ -1,15 +1,15 @@
 # UnoOne Mobile · Signed beta device checklist
 
-**0.13.0-beta.2 · Build 22 · Android 9+ · ARM64**
+**0.13.0-beta.3 · Build 23 · Android 9+ · ARM64**
 
 Use the same signed APK for everyone. Its package is `com.unoone.agent.beta`. A second installation or a private unlock code is unnecessary. Each person chooses which Android permissions and accounts to connect. The [setup guide](../../../README.md#1-check-your-phone) and [test record](../../../TESTING.md) cover the current package.
 
-## First ten minutes
+## First setup
 
 1. Check the download against the release checksum. Open **UnoOne Mobile** with the purple eye O. Record the Android version, available storage and RAM.
-2. On unmetered Wi-Fi choose **Automatic model setup**. Watch the 2.59 GB Gemma 4 E2B transfer in **Model status**. Confirm that a local response works. If the model is installed but idle, load it there once.
+2. Connect to unmetered Wi-Fi. If SmartDeploy hasn’t started, choose **Automatic model setup**. Watch the 2.59 GB Gemma 4 E2B transfer in **Model status**. Confirm that a local response works. If the model is installed but idle, load it there once.
 3. Save a harmless fact, start a new chat and ask for it again. Set a two-minute reminder and check for the notification after leaving the app.
-4. For offline speech, install the voice pack and listen to a long reply. In private, check that **Auto-speak** starts on unless previously disabled. Type a new question. Test **Stop reading** and verify that opening an old chat stays silent. Turn **Auto-speak** off, type a new question and test **Read last reply** manually. Choose your preferred setting before leaving. For mail, open **Mail accounts** and use **Connect and test** only with a test account you control. Keep credentials out of reports.
+4. After the model finishes downloading, open **Set up offline voice → English → Download**. Review the pack and choose **Accept · unmetered only**. TinyASR is in the APK. The English voice, pronunciation dictionary and Hey Uno wake word download separately. Wait for **English is ready for offline conversations**. Tap the microphone, grant audio access and ask a question. In private, check that **Auto-speak** starts on unless previously disabled. Type a new question. Test **Stop reading** and verify that opening an old chat stays silent. Turn **Auto-speak** off, type a new question and test **Read last reply** manually. Choose your preferred setting before leaving. For mail, open **Mail accounts** and use **Connect and test** only with a test account you control. Keep credentials out of reports.
 5. Leave **Auto-send my updates to myself** off and confirm local alerts work. To test WhatsApp, review Android Accessibility first. It can read visible screens and operate other apps. Use your own number with country code. The switch can save your choice while disconnected. Delivery requires a connection and an unlocked screen.
 6. After opting in, **Test my WhatsApp setup** shows the last four digits and asks for confirmation. Confirm only for your own number. Check **Message yourself** for the single test. If the result is uncertain, inspect the chat before doing anything else. Separately opt into due titles if desired. Turning off daily updates must revoke both choices.
 
@@ -40,7 +40,7 @@ GUI-Owl 1.5 4B is an optional experiment for screen tasks. We welcome community 
 
 ## Earlier development evidence
 
-The observations below come from earlier development builds. The current signed beta requires separate verification.
+For the signed Beta 3 and TinyASR checks, see [the test record](../../../TESTING.md). The observations below cover earlier development builds.
 
 Earlier in-place development builds on one Android 16 phone exercised typed chat, follow-up replacement, a persistent fact, local reminders, calendar read, note creation, a long story, hands-free date response and one authorized WhatsApp Business self-chat receipt. The observed idle window was ten minutes. The owner confirmed hearing the correct date.
 

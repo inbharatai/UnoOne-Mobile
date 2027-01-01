@@ -276,8 +276,8 @@ class ModelInstaller(
 
     /**
      * The directory an archive extracts to. When [ModelFile.extractsTo] is set, that exact top
-     * directory is used (required for tarballs whose top dir differs from the archive name, e.g.
-     * `sherpa-onnx-whisper-tiny.tar.bz2` → `sherpa-onnx-whisper-tiny/`, and for `.tar.bz2` whose
+     * directory is used (required for tarballs whose top dir differs from the archive name,
+     * and for `.tar.bz2` whose
      * double extension breaks strip-last-extension). Otherwise fall back to stripping the last
      * extension of `name` (`<dir>.zip` → `<dir>/`), preserving the original espeak-ng-data convention.
      */
@@ -626,7 +626,7 @@ class ModelInstaller(
     /**
      * Extracts an archive into [destFolder]. Supports ZIP (via `java.util.zip`, the original path —
      * unchanged) and tar.bz2 / tar.gz / tar (via Apache commons-compress) so a manifest entry can
-     * point at a public model tarball (e.g. `sherpa-onnx-whisper-tiny.tar.bz2`) without re-hosting
+     * point at a public model tarball without re-hosting
      * its contents. The archive is deleted by the caller after extraction. All entry paths are
      * guarded against zip-slip / tar-slip (paths escaping the dest folder).
      */
