@@ -12,6 +12,33 @@ The signed APKs use arm64-v8a and require Android 9 or newer. Gemma 4 E2B has an
 3. Keep **Gemma 4 E2B** selected. Once it has loaded and passed its check on this phone, reopen UnoOne with the screen unlocked. Even with battery optimization on, UnoOne can reload E2B from storage if enough memory is free. Leave the app open until the model is ready. If startup was interrupted or this is your first load, open **Model status** and load E2B manually once. **Review battery use** is optional and can increase power use. Android can still reclaim memory.
 4. Open **Settings → Appearance & voice → Manage offline languages** to review verification. Reopen the app on an unmetered connection after automatic voice setup pauses. Keep existing app data intact.
 
+## Not enough storage
+
+This section comes from reading the code. It has not been checked on a phone.
+
+**What you see.** The app checks free storage before it starts and again during the transfer.
+
+| When | Message |
+|---|---|
+| Before the download, from **Automatic model setup** | `Download paused. INSUFFICIENT_STORAGE` |
+| Before the download, from **Model status** | The Device Check shows `Hardware preflight: INSUFFICIENT_STORAGE`, and **Accept manual risk** is disabled |
+| During the download | `Install failed: Download cancelled or policy revoked; partial data preserved for resume` |
+| A write fails because storage is full | `Install failed: Download interrupted while downloading` and the file name, after some retries |
+
+The last two messages can have other causes, such as an expired approval or a lost connection. Check free storage first.
+
+**How much is needed.** The check asks for the download size, the installed size and 1 GiB of reserve. For an invented 2,000 MB model with one file, that is 2,000 + 2,000 + 1,074 = about 5,074 MB free. The check does not subtract what has already been downloaded, so the same amount must still be free near the end. For this example, start with about 7,100 MB.
+
+**What to do.**
+
+1. Open Android **Settings → Storage** and look at the free space. The name can vary by phone. **Storage used** in **Model status** is only what UnoOne's models take.
+2. Free space with your own photos, videos, downloads or unused apps. Do not clear UnoOne's app data, uninstall UnoOne or select **Uninstall** on a model you want to keep. Those remove models.
+3. Return to **Model status** and start the same download again. Approve it again if the app asks. The transfer continues from the saved part.
+
+**Your current model stays.** A download goes to its own partial folder. The active model changes only after the new one is complete, verified and activated, so a failed or paused download does not replace it.
+
+Code: `AndroidModelAdmission.probe` reads the free space, `ManualAdmission.assess` compares it, and `ModelInstaller` and `ModelBundleStore` keep the partial and active files apart.
+
 ## Brain
 
 | Profile | Runtime | Size | Where to get it |
