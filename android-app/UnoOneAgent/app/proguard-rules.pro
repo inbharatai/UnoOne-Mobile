@@ -32,7 +32,8 @@
 -keep @com.google.ai.edge.litertlm.ToolParam class * { *; }
 -keepclasseswithmembers class * { @com.google.ai.edge.litertlm.Tool <methods>; }
 
-# --- Sherpa-ONNX (native STT/TTS/KWS) ---
+# --- TinyASR JNI and Sherpa-ONNX TTS/KWS ---
+-keep class com.unoone.agent.voice.stt.TinyAsrNative { *; }
 -keep class com.k2fsa.sherpa.onnx.** { *; }
 -keep class com.unoone.agent.voice.** { *; }
 -dontwarn com.k2fsa.sherpa.onnx.**

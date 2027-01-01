@@ -484,15 +484,6 @@ class ModelManager(
         (manifestFolders + RUNTIME_DIRECTORIES).distinct().forEach { File(base, it).mkdirs() }
     }
 
-    /**
-     * Materializes the optional wake/VAD folder from the verified English ASR files when the
-     * manifest declares both models as the exact same artifacts. This avoids a redundant network
-     * download while still leaving the dedicated model folder independently verifiable.
-     */
-    suspend fun repairKwsFromVerifiedEnglishAsr(): Boolean =
-        // Legacy folders are read-only. VoiceService resolves the verified English ASR fallback.
-        modelHealth("sherpa-kws-en").verified
-
     suspend fun getLlmModelPath(): String? = getLlmModelPath(BrainModelRegistry.defaultProfile)
 
     /**

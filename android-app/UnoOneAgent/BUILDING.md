@@ -20,7 +20,7 @@ This path needs no signing account, phone, model weights or Rust toolchain. The 
 
 ## Build a development APK
 
-From the same Gradle folder, install the pinned native toolchain. You will need Rustup, Python 3, a C/C++ host compiler and standard Linux development tools. Cargo runs offline inside Gradle, so fetch locked dependencies first.
+From the same Gradle folder, install the pinned native toolchain. You will need Rustup, Python 3.11 or newer, a C/C++ host compiler and standard Linux development tools. Cargo runs offline inside Gradle, so fetch locked dependencies first.
 
 ```bash
 sdkmanager "ndk;27.2.12479018" "cmake;3.22.1"
@@ -30,6 +30,8 @@ rustup target add --toolchain 1.99.0 aarch64-linux-android
 cargo +1.99.0 fetch --locked --manifest-path ../../Cargo.toml
 ./gradlew --no-parallel --max-workers=2 :vault:testDebugUnitTest :app:assembleDebug
 ```
+
+The voice module builds TinyASR from the source under `voice/src/main/cpp/tinyasr`. The first build retrieves the pinned English and Hindi models and Silero VAD from upstream. It checks their uncompressed sizes and SHA-256 digests against the model manifest before packaging. For a local build, set `UNOONE_TINYASR_MODELS` to a directory containing the verified, uncompressed `en-ru-uk.tzf`, `hi-mr-ur.tzf` and `silero_vad.onnx` files. The models are shared across variants in the Gradle build directory.
 
 CMake downloads a pinned llama.cpp archive on first use and verifies its SHA-256. Android dependencies also download on first use. The output is `app/build/outputs/apk/debug/app-debug.apk`. The debug build contains developer tools and optional Accessibility support. Use a separate test device, review permissions and keep real credentials out of tests. Stop at any signing conflict. Never uninstall or clear data on a working phone to force an update.
 
@@ -46,7 +48,7 @@ The standalone [Android JNI adapter](../../packages/android-vault-jni) uses Rust
 | `modelmanager` | model artifacts, download, admission, activation |
 | `languagepacks` | speech packs (ASR, wake word, TTS) |
 | `localbrain` | llama.cpp lane (GUI-Owl) + LiteRT adapters |
-| `voice` | microphone capture, STT, TTS, wake word |
+| `voice` | microphone capture, TinyASR recognition, Sherpa voice and wake word |
 | `agentrouter` | planner routing between deterministic rules and the brain |
 | `safetyguard` | risk classification and confirmations |
 | `phonecontrol` | intents for opening apps, dial, WhatsApp drafts, calendar |

@@ -319,27 +319,18 @@ class VoiceService : Service() {
         }
     }
 
-    /** The models root under app external files dir. */
-    private fun modelRoot(): String =
-        (getExternalFilesDir(null)?.absolutePath ?: filesDir.absolutePath) + "/models"
-
-    private suspend fun initEngines() {
-        val modelDir = modelRoot()
-        initKeywordSpotter(modelDir)
-    }
-
-    /** Wake-word (KWS) — always English (vad). No Indic keyword-spotter model exists. */
-    private suspend fun initKeywordSpotter(modelDir: String) = VoiceModule.withSpeechLifecycle { checkOwner ->
+    private suspend fun initEngines() = VoiceModule.withSpeechLifecycle { checkOwner ->
         kwsLifecycle.initialize {
             var candidate: KeywordSpotterEngine? = null
             val manager = com.unoone.agent.modelmanager.ModelManager(applicationContext)
-            for (id in listOf("sherpa-kws-en", "sherpa-asr-en")) {
-                if (!kwsLifecycle.isOpen() || !serviceJob.isActive || !AgentRuntimeGate.isEnabled() || !SpeechNativeSafety.isSafe()) break
+            val id = VoiceLanguage.KWS_ID
+            run {
+                if (!kwsLifecycle.isOpen() || !serviceJob.isActive || !AgentRuntimeGate.isEnabled() || !SpeechNativeSafety.isSafe()) return@run
                 checkOwner()
-                val folder = manager.resolvedSpeechFolder(id) ?: continue
-                val estimate = manager.findModel(id)?.speechWorkingSetEstimateBytes ?: break
+                val folder = manager.resolvedSpeechFolder(id) ?: return@run
+                val estimate = manager.findModel(id)?.speechWorkingSetEstimateBytes ?: return@run
                 val resident = SpeechNativeSafety.residentBytes()
-                if (manager.beforeSpeechLoad(listOf(id), false, resident, estimate, estimate) != null) break
+                if (manager.beforeSpeechLoad(listOf(id), false, resident, estimate, estimate) != null) return@run
                 val checkConstruction = {
                     checkOwner()
                     check(kwsLifecycle.isOpen() && serviceJob.isActive && AgentRuntimeGate.isEnabled())
@@ -363,9 +354,9 @@ class VoiceService : Service() {
                         if (!kws.releaseChecked()) SpeechNativeSafety.quarantine(kws)
                         throw failure
                     }
-                    break
+                    return@run
                 }
-                if (!kws.releaseChecked()) { SpeechNativeSafety.quarantine(kws); break }
+                if (!kws.releaseChecked()) { SpeechNativeSafety.quarantine(kws); return@run }
             }
             candidate
         }

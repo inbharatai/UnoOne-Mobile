@@ -296,7 +296,7 @@ class ActionExecutor(
                 }
                 "voice_recording" -> {
                     // Record a short memo via the shared VoiceModule, transcribe it offline with
-                    // Sherpa STT, and persist the transcription as a note. RECORD_AUDIO is gated
+                    // TinyASR, and persist the transcription as a note. RECORD_AUDIO is gated
                     // by the safety pipeline before this branch runs.
                     val duration = (toolCall.args["duration_seconds"]?.jsonPrimitive?.content?.toIntOrNull() ?: 5)
                         .coerceIn(1, 30)

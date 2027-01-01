@@ -45,66 +45,61 @@
       ]
     },
     {
-      "id": "sherpa-asr-en",
-      "folder": "speech/shared/sherpa-asr-en",
+      "id": "tinyasr-en",
+      "folder": "speech/shared/tinyasr-en",
       "type": "asr",
-      "version": "streaming-zipformer-transducer-int8",
+      "version": "tinyasr-c2e03f26442ab2e4b9e14c3919a85eede2f86d84",
       "minRamMb": 512,
       "backend": "cpu",
       "defaultLanguage": "en",
       "files": [
         {
-          "name": "encoder.onnx",
-          "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/resolve/main/encoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx",
-          "sha256": "563fde436d16cf7607cf408cd6b30909819d03162652ef389c2450ced3f45ac1",
-          "sizeBytes": 71083163,
-          "archive": false
+          "name": "en-ru-uk.tzf",
+          "url": "",
+          "sha256": "78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69",
+          "sizeBytes": 38257705,
+          "archive": false,
+          "asset": "tinyasr/en-ru-uk.tzf"
         },
         {
-          "name": "decoder.onnx",
-          "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/resolve/main/decoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx",
-          "sha256": "98da299f471e38bb4e1a8df579b8cc9122d6039576a77e357b3c60f17dd83b02",
-          "sizeBytes": 1307236,
-          "archive": false
-        },
-        {
-          "name": "joiner.onnx",
-          "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/resolve/main/joiner-epoch-99-avg-1-chunk-16-left-128.int8.onnx",
-          "sha256": "d944208d660d67c8d72cd2acaeac971fa5ceb8c80e76c1968148846fedd6e297",
-          "sizeBytes": 259335,
-          "archive": false
-        },
-        {
-          "name": "tokens.txt",
-          "url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/resolve/main/tokens.txt",
-          "sha256": "49e3c2646595fd907228b3c6787069658f67b17377c60aeb8619c4551b2316fb",
-          "sizeBytes": 5048,
-          "archive": false
+          "name": "silero_vad.onnx",
+          "url": "",
+          "sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+          "sizeBytes": 2204103,
+          "archive": false,
+          "asset": "tinyasr/silero_vad.onnx"
         }
       ],
-      "speechWorkingSetEstimateBytes": 341090238,
+      "speechWorkingSetEstimateBytes": 308897264,
       "speechResourceReview": "speech-resources-v1: enforced expansion cap + 256MiB per-engine RAM estimate; not measured RSS"
     },
     {
-      "id": "sherpa-asr-indic",
-      "folder": "speech/shared/sherpa-asr-indic",
+      "id": "tinyasr-hi",
+      "folder": "speech/shared/tinyasr-hi",
       "type": "asr",
-      "version": "omnilingual-1600-languages-300M-ctc-int8-2025-11-12",
-      "minRamMb": 2048,
+      "version": "tinyasr-c2e03f26442ab2e4b9e14c3919a85eede2f86d84",
+      "minRamMb": 512,
       "backend": "cpu",
-      "defaultLanguage": "multi",
+      "defaultLanguage": "hi",
       "files": [
         {
-          "name": "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12.tar.bz2",
-          "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12.tar.bz2",
-          "sha256": "cdcd0559c7c73efed54209a926e321afc914d046c5fdbf3665f00dc78180e5ed",
-          "sizeBytes": 292571207,
-          "archive": true,
-          "extractsTo": "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12",
-          "expansionLimitBytes": 1073741824
+          "name": "hi-mr-ur.tzf",
+          "url": "",
+          "sha256": "8b936c34c4aa1857425c016e5e304db87419129d3509835fd539ade5ddd4a133",
+          "sizeBytes": 42916681,
+          "archive": false,
+          "asset": "tinyasr/hi-mr-ur.tzf"
+        },
+        {
+          "name": "silero_vad.onnx",
+          "url": "",
+          "sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+          "sizeBytes": 2204103,
+          "archive": false,
+          "asset": "tinyasr/silero_vad.onnx"
         }
       ],
-      "speechWorkingSetEstimateBytes": 1342177280,
+      "speechWorkingSetEstimateBytes": 313556240,
       "speechResourceReview": "speech-resources-v1: enforced expansion cap + 256MiB per-engine RAM estimate; not measured RSS"
     },
     {

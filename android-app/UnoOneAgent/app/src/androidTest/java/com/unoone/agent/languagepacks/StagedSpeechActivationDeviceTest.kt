@@ -38,13 +38,21 @@ class StagedSpeechActivationDeviceTest {
     private fun stage(context: Isolated, id: String): File {
         val manager = ModelManager(context)
         val descriptor = requireNotNull(manager.findModel(id))
-        val fixture = File(context.baseContext.getExternalFilesDir(null), "speech-fixtures/$id")
-        assertTrue("Provision exact pinned fixture: $fixture", fixture.isDirectory)
         val store = ModelBundleStore(context.getExternalFilesDir("models"))
         val json = Json.encodeToString(ModelDescriptor.serializer(), descriptor)
         val identity = ModelBundleStore.sha256(json.toByteArray())
         val partial = store.stageDirectory(id, identity)
-        fixture.copyRecursively(partial, overwrite = false)
+        if (descriptor.type == com.unoone.agent.modelmanager.ModelType.asr) {
+            for (resource in descriptor.files) {
+                context.assets.open(requireNotNull(resource.asset)).use { source ->
+                    partial.resolve(resource.name).outputStream().use { source.copyTo(it) }
+                }
+            }
+        } else {
+            val fixture = File(context.baseContext.getExternalFilesDir(null), "speech-fixtures/$id")
+            assertTrue("Provision exact pinned fixture: $fixture", fixture.isDirectory)
+            fixture.copyRecursively(partial, overwrite = false)
+        }
         val sealed = store.seal(id, identity, json)
         assertTrue("Fixture must satisfy catalogue hashes", manager.verifySpeechRoot(descriptor, sealed.root))
         return sealed.root
@@ -55,14 +63,14 @@ class StagedSpeechActivationDeviceTest {
         val voice = VoiceModule(context)
         val priorEnabled = com.unoone.agent.core.runtime.AgentRuntimeGate.isEnabled()
         try {
-            val ids = listOf("sherpa-asr-indic", "sherpa-tts-hin")
+            val ids = listOf("tinyasr-hi", "sherpa-tts-hin")
             assertFalse(manager.modelHealth(ids.first()).healthy)
             val roots = ids.associateWith { stage(context, it) }
             assertTrue(ids.all { manager.stagedNotActive(it) })
             assertTrue(ids.none { manager.modelHealth(it).healthy })
             com.unoone.agent.core.runtime.AgentRuntimeGate.setEnabled(true)
-            val review = manager.speechReview(listOf("sherpa-asr-indic", "sherpa-tts-hin"))
-            assertTrue("Explicit reviewed aggregate consent", manager.approveSpeech(listOf("sherpa-asr-indic", "sherpa-tts-hin"), review.identity, false))
+            val review = manager.speechReview(listOf("tinyasr-hi", "sherpa-tts-hin"))
+            assertTrue("Explicit reviewed aggregate consent", manager.approveSpeech(listOf("tinyasr-hi", "sherpa-tts-hin"), review.identity, false))
             val result = voice.reinitForLanguage("", "hi", activateStaged = true)
             assertTrue("Real JNI init/decode/synthesis required: $result", result.first is Result.Success && result.second is Result.Success)
             assertEquals("hi", voice.currentLanguage())
@@ -88,17 +96,17 @@ class StagedSpeechActivationDeviceTest {
         val voice = VoiceModule(context)
         val priorEnabled = com.unoone.agent.core.runtime.AgentRuntimeGate.isEnabled()
         try {
-            val staged = stage(context, "sherpa-asr-indic")
+            val staged = stage(context, "tinyasr-hi")
             com.unoone.agent.core.runtime.AgentRuntimeGate.setEnabled(true)
-            val review = manager.speechReview(listOf("sherpa-asr-indic", "sherpa-tts-hin"))
-            assertTrue("Explicit reviewed aggregate consent", manager.approveSpeech(listOf("sherpa-asr-indic", "sherpa-tts-hin"), review.identity, false))
+            val review = manager.speechReview(listOf("tinyasr-hi", "sherpa-tts-hin"))
+            assertTrue("Explicit reviewed aggregate consent", manager.approveSpeech(listOf("tinyasr-hi", "sherpa-tts-hin"), review.identity, false))
             val result = voice.reinitForLanguage("", "hi", activateStaged = true)
             assertTrue(result.first is Result.Error || result.second is Result.Error)
             assertEquals(VoiceLanguage.DEFAULT, voice.currentLanguage())
-            assertTrue(manager.stagedNotActive("sherpa-asr-indic"))
+            assertTrue(manager.stagedNotActive("tinyasr-hi"))
             assertTrue(staged.isDirectory)
             assertArrayEquals(byteArrayOf(1, 4, 9), legacy.readBytes())
-            assertTrue(runCatching { manager.uninstallModel("sherpa-asr-indic") }.isFailure)
+            assertTrue(runCatching { manager.uninstallModel("tinyasr-hi") }.isFailure)
             assertTrue(staged.isDirectory)
         } finally { voice.releaseAsync().join(); com.unoone.agent.core.runtime.AgentRuntimeGate.setEnabled(priorEnabled); context.root.deleteRecursively() }
     }

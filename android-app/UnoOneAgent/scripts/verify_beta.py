@@ -39,7 +39,7 @@ PUBLIC_FEATURES = {
     "SmartDeploy": ("Lcom/unoone/agent/model/ModelDownloadWorker;", "Automatic model setup",
                     "Automatic setup unavailable", "Optional device control is off"),
     "voice": ("Lcom/unoone/agent/voice/VoiceService;", "Set up offline voice",
-              "Review microphone permission", "modified_beam_search", "If you meant the day",
+              "Review microphone permission", "TinyASR", "If you meant the day",
               "Auto-speak new typed replies", "Review voice before sending", "Check what I heard",
               "manual_offline_locale", "speak_replies_auto"),
     "mail": ("imap.gmail.com", "Connect and test"),
@@ -75,8 +75,8 @@ def check_apk(apk, variant, certificate, kit):
     public = variant == "public-beta"
     with_service = public or variant == "accessibility"
     package = "com.unoone.agent.beta" if public else "com.unoone.agent"
-    code = 22 if public else 13
-    version = "0.13.0-beta.2" if public else "0.12.0-beta" + ("-accessibility" if with_service else "")
+    code = 23 if public else 13
+    version = "0.13.0-beta.3" if public else "0.12.0-beta" + ("-accessibility" if with_service else "")
     require(f"package: name='{package}' versionCode='{code}' versionName='{version}'" in badging,
             "Wrong app, build number or variant")
     for entry in ("sdkVersion:'28'", "targetSdkVersion:'35'", "native-code: 'arm64-v8a'"):
@@ -113,10 +113,29 @@ def check_apk(apk, variant, certificate, kit):
         vault = hashlib.sha256(z.read("lib/arm64-v8a/libunoone_android_vault_jni.so")).hexdigest()
         if public:
             require("application-label:'UnoOne Mobile'" in badging, "Unexpected public app name")
+            require("lib/arm64-v8a/libunoone_tinyasr.so" in libs, "Missing TinyASR JNI")
+            bundled = {
+                "assets/tinyasr/en-ru-uk.tzf": "78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69",
+                "assets/tinyasr/hi-mr-ur.tzf": "8b936c34c4aa1857425c016e5e304db87419129d3509835fd539ade5ddd4a133",
+                "assets/tinyasr/silero_vad.onnx": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+            }
             require(not any(n.lower().endswith(("potion2.q8", "espeak-ng-data.zip", ".litertlm",
-                                                ".onnx", ".keystore", "signing.properties"))
-                            for n in files), "Private resources or model in public APK")
+                                                ".onnx", ".tzf", ".keystore", "signing.properties"))
+                            for n in files if n not in bundled), "Private resources or model in public APK")
             models = json.loads(z.read("assets/models_manifest.json"))["models"]
+            asr = {m["id"]: m for m in models if m["type"] == "asr"}
+            require(set(asr) == {"tinyasr-en", "tinyasr-hi"}, "Unexpected offline recognizers")
+            for lang, group in (("en", "en-ru-uk"), ("hi", "hi-mr-ur")):
+                resources = asr["tinyasr-" + lang]["files"]
+                require({r["name"] for r in resources} == {group + ".tzf", "silero_vad.onnx"},
+                        "Incorrect TinyASR language pair")
+                for resource in resources:
+                    name = "assets/" + resource["asset"]
+                    require(name == "assets/tinyasr/" + resource["name"] and not resource["url"]
+                            and resource["sha256"] == bundled[name]
+                            and z.getinfo(name).file_size == resource["sizeBytes"]
+                            and hashlib.sha256(z.read(name)).hexdigest() == bundled[name],
+                            "Invalid TinyASR resource " + name)
             for model in models:
                 for resource in model["files"]:
                     asset = resource.get("asset")

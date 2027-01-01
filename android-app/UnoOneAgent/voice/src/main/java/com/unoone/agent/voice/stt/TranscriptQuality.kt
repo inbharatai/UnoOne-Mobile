@@ -3,7 +3,7 @@ package com.unoone.agent.voice.stt
 import kotlin.math.max
 
 /**
- * Deterministic quality estimate for Sherpa recognizers that do not expose token probabilities.
+ * Deterministic quality estimate for recognizers that do not expose token probabilities.
  *
  * This is intentionally not presented as acoustic confidence. It catches empty, truncated,
  * repeated and implausible decodes so uncertain speech is retried once instead of being executed.

@@ -5,26 +5,13 @@ import androidx.test.core.app.ApplicationProvider
 import com.unoone.agent.core.model.Result
 import com.unoone.agent.modelmanager.ModelManager
 import com.unoone.agent.voice.tts.SherpaTtsEngine
-import com.unoone.agent.voice.stt.SherpaSttEngine
-import com.unoone.agent.voice.stt.SttMode
+import com.unoone.agent.voice.stt.TinyAsrEngine
+import com.unoone.agent.voice.VoiceLanguage
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * Functional speech gate for the two production voice languages: English and Hindi.
- *
- * Goes beyond "files present + sha verified" to prove the Sherpa-ONNX engines actually RUN on the
- * Xiaomi 14:
- *  - TTS: for English and Hindi, construct SherpaTtsEngine, initialize(), speak(sample).
- *    speak() returns Success only when the VITS model produces a non-empty PCM buffer — so Success
- *    proves real ONNX synthesis end-to-end (model loads -> inference -> PCM samples generated).
- *  - STT: initialize() the English transducer and the multilingual Omnilingual recognizer. Success
- *    proves the ONNX ASR models load on device. Actual transcription needs microphone PCM, which is
- *    a manual/physical gate (noted, not asserted here).
- *
- * Depends on the install harness having run first (Phase 6a). Logs tagged UnoOneSpeech.
- */
+/** Load each activated speech pair, synthesize a sample and verify TinyASR accepts silence. */
 class SpeechEngineFunctionalTest {
 
     private val tag = "UnoOneSpeech"
@@ -39,19 +26,12 @@ class SpeechEngineFunctionalTest {
     @Test
     fun ttsAllLanguagesAndSttEnginesInit() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        val base = ModelManager(context).run {
-            ensureModelDirectories()
-            // appPrivateModelPath (getExternalFilesDir("models"))
-            val f = context.getExternalFilesDir("models")?.absolutePath
-                ?: context.filesDir.resolve("models").absolutePath
-            f
-        }
-        Log.i(tag, "==== UNOONE SPEECH FUNCTIONAL TEST ==== base=$base")
+        val manager = ModelManager(context)
         val ttsFailures = mutableListOf<String>()
 
         for (l in langs) {
-            val ttsDir = "$base/speech/languages/${l.folder}/tts"
-            Log.i(tag, ">>> TTS ${l.code} dir=$ttsDir")
+            val ttsId = if (l.code == "hi") "sherpa-tts-hin" else "sherpa-tts-en"
+            val ttsDir = requireNotNull(manager.resolvedSpeechFolder(ttsId)).absolutePath
             val engine = SherpaTtsEngine(context, ttsDir)
             val init = engine.initialize()
             if (init is Result.Error) {
@@ -66,20 +46,19 @@ class SpeechEngineFunctionalTest {
             engine.release()
         }
 
-        // STT engine init (model load only; no mic PCM).
         val sttFailures = mutableListOf<String>()
-        Log.i(tag, ">>> STT English transducer init")
-        val enStt = SherpaSttEngine(context, "$base/speech/shared/sherpa-asr-en", SttMode.TRANSDUCER, "en")
-        val enInit = enStt.initialize()
-        Log.i(tag, "<<< STT en transducer init=${enInit.javaClass.simpleName} ${if (enInit is Result.Error) enInit.message else "(online recognizer loaded)"}")
-        if (enInit is Result.Error) sttFailures += "en-transducer(${enInit.message})"
-        try { /* release if available */ } catch (_: Throwable) {}
-
-        Log.i(tag, ">>> STT Omnilingual init")
-        val indicStt = SherpaSttEngine(context, "$base/speech/shared/sherpa-asr-indic", SttMode.OMNILINGUAL, "hi")
-        val indicInit = indicStt.initialize()
-        Log.i(tag, "<<< STT omnilingual init=${indicInit.javaClass.simpleName} ${if (indicInit is Result.Error) indicInit.message else "(offline omnilingual recognizer loaded)"}")
-        if (indicInit is Result.Error) sttFailures += "omnilingual(${indicInit.message})"
+        for (language in langs) {
+            val spec = VoiceLanguage.asrSpec(language.code)
+            val root = requireNotNull(manager.resolvedSpeechFolder(spec.id))
+            val stt = TinyAsrEngine(context, root.absolutePath, spec)
+            try {
+                if (stt.initialize() !is Result.Success || stt.transcribe(ByteArray(32000)) != Result.Success("")) {
+                    sttFailures += spec.id
+                }
+            } finally {
+                stt.release()
+            }
+        }
 
         Log.i(tag, "==== END SPEECH TEST — ttsFailures=${ttsFailures.size} sttFailures=${sttFailures.size} ====")
         if (ttsFailures.isNotEmpty()) ttsFailures.forEach { Log.e(tag, "TTS FAIL: $it") }

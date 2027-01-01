@@ -213,7 +213,7 @@ class UnoOneApplication : Application(), AgentRuntimeController {
         // idempotent, progress surfaced on the home screen. Until it is verified
         // the phone physically cannot hear a word.
         com.unoone.agent.smartdeploy.SmartDeployMobile.autoInstallRequiredPacks(appContext)
-        // Sherpa model construction performs file I/O and native initialization. Keep it off the
+        // Offline speech model construction performs file I/O and native initialization. Keep it off the
         // main thread so a cold offline launch cannot freeze Compose while voice models warm up.
         if (persistedEnabled) {
             appScope.launch(Dispatchers.IO) {
@@ -459,7 +459,6 @@ class UnoOneApplication : Application(), AgentRuntimeController {
         }
         if (persistedEnabled) {
             appScope.launch(Dispatchers.IO) {
-                modelManager.repairKwsFromVerifiedEnglishAsr()
                 try {
                     VoiceService.start(this@UnoOneApplication)
                 } catch (e: Exception) {
@@ -557,7 +556,6 @@ class UnoOneApplication : Application(), AgentRuntimeController {
             orchestrator.skillsModule.ensureBuiltIns()
             val manager = ModelManager(this@UnoOneApplication)
             manager.ensureModelDirectories()
-            manager.repairKwsFromVerifiedEnglishAsr()
             runCatching { VoiceService.start(this@UnoOneApplication) }
                 .onFailure { Logger.e("AgentRuntime: failed to restart voice service", it) }
 

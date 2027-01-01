@@ -97,6 +97,7 @@ class LanguagePacksViewModel(context: Context) : ViewModel() {
         viewModelScope.launch {
           operations.run {
            try {
+            val voice = (appContext as? com.unoone.agent.UnoOneApplication)?.sharedVoiceModule
             val activeCode = VoiceLanguage.normalize(prefs.getString(VoiceLanguage.PREF_KEY, VoiceLanguage.DEFAULT))
             _rows.value = manager.states()
                 .filter { state -> isExposedVoiceLanguage(state.descriptor.languageCode) }
@@ -117,7 +118,7 @@ class LanguagePacksViewModel(context: Context) : ViewModel() {
                         required = descriptor.required,
                         removable = descriptor.removable,
                         active = runtimeCode == activeCode && state.verified &&
-                            (appContext as? com.unoone.agent.UnoOneApplication)?.sharedVoiceModule?.isTtsInitialized() == true,
+                            voice?.isSttInitialized() == true && voice.isTtsInitialized(),
                         notes = descriptor.notes,
                         healthSummary = when {
                             descriptor.requiredModelIds.isEmpty() -> "No qualified model files configured"
@@ -154,8 +155,9 @@ class LanguagePacksViewModel(context: Context) : ViewModel() {
     fun install(packId: String) = operate(packId) {
         val result = manager.install(packId) { modelId, percent, text ->
             val part = when (modelId) {
-                "sherpa-asr-indic" -> "Multilingual speech recognition"
-                "sherpa-asr-en" -> "English speech recognition"
+                "tinyasr-hi" -> "TinyASR · Hindi recognition"
+                "tinyasr-en" -> "TinyASR · English recognition"
+                "sherpa-kws-en" -> "Hey Uno wake word"
                 "sherpa-tts-en" -> if (text.endsWith(".zip")) "Pronunciation dictionary" else "English voice"
                 else -> "Offline speech"
             }
@@ -179,7 +181,7 @@ class LanguagePacksViewModel(context: Context) : ViewModel() {
             val (stt, tts) = shared.reinitForLanguage("", runtimeCode, activateStaged = true)
             _message.value = if (voiceLanguageActivationSucceeded(stt, tts))
                 "${pack.displayName} is ready for offline conversations."
-            else "${pack.displayName} speech not ready: ${(tts as? Result.Error)?.message.orEmpty()}. Files retained; review runtime status before retrying."
+            else "${pack.displayName} speech unavailable. ${(stt as? Result.Error)?.message ?: (tts as? Result.Error)?.message.orEmpty()} Files retained."
         }
     }
 
@@ -207,7 +209,7 @@ class LanguagePacksViewModel(context: Context) : ViewModel() {
         val (stt, tts) = sharedVoice.reinitForLanguage("", runtimeCode, activateStaged = true)
         _message.value = if (voiceLanguageActivationSucceeded(stt, tts))
             "${pack.displayName} is ready for offline conversations."
-        else "Offline activation failed; files retained. ${(tts as? Result.Error)?.message.orEmpty()}"
+        else "Offline activation failed. ${(stt as? Result.Error)?.message ?: (tts as? Result.Error)?.message.orEmpty()} Files retained."
     }
 
     fun clearMessage() {

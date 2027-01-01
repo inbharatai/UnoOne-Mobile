@@ -35,21 +35,21 @@ class ModelManifestTest {
               ]
             },
             {
-              "id": "sherpa-asr-indic",
-              "folder": "speech/shared/sherpa-asr-indic",
+              "id": "test-archive-asr",
+              "folder": "speech/shared/test-archive-asr",
               "type": "asr",
-              "version": "omnilingual-1600-languages-300M-ctc-int8-2025-11-12",
+              "version": "test-archive-asr-v1",
               "minRamMb": 2048,
               "backend": "cpu",
               "defaultLanguage": "multi",
               "files": [
                 {
-                  "name": "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12.tar.bz2",
-                  "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12.tar.bz2",
+                  "name": "test-archive-asr-v1.tar.bz2",
+                  "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/test-archive-asr-v1.tar.bz2",
                   "sha256": "cdcd0559c7c73efed54209a926e321afc914d046c5fdbf3665f00dc78180e5ed",
                   "sizeBytes": 292571207,
                   "archive": true,
-                  "extractsTo": "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12"
+                  "extractsTo": "test-archive-asr-v1"
                 }
               ]
             },
@@ -90,6 +90,14 @@ class ModelManifestTest {
         assertEquals(7, manifest.manifestVersion)
         // Exactly two planning brains ship: Gemma 4 E2B (LiteRT-LM) and GUI-Owl 1.5 4B (LLama.cpp).
         assertEquals(2, manifest.models.count { it.type == ModelType.llm })
+        val recognizers = manifest.models.filter { it.type == ModelType.asr }
+        assertEquals(setOf("tinyasr-en", "tinyasr-hi"), recognizers.map { it.id }.toSet())
+        recognizers.forEach { model ->
+            assertTrue(model.files.all { it.asset == "tinyasr/${it.name}" && it.url.isEmpty() })
+            assertEquals(2, model.files.size)
+            assertTrue(model.files.any { it.name == "silero_vad.onnx" })
+            assertEquals(setOf("libunoone_tinyasr.so"), ModelMemoryProfile.profile(model).requiredLibraries)
+        }
         val e2b = manifest.find("gemma-4-e2b")!!
         assertEquals("brain/gemma-4-e2b", e2b.folder)
         assertEquals("gemma-4-E2B-it.litertlm", e2b.files.single().name)
@@ -130,11 +138,11 @@ class ModelManifestTest {
         assertNull(manifest.find("gemma-4-e4b"))
         assertEquals(1, manifest.models.count { it.type == ModelType.llm })
 
-        val indic = manifest.find("sherpa-asr-indic")
+        val indic = manifest.find("test-archive-asr")
         assertNotNull(indic)
         assertTrue(indic!!.files.single().archive)
         assertEquals(
-            "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12",
+            "test-archive-asr-v1",
             indic.files.single().extractsTo
         )
 
@@ -150,7 +158,7 @@ class ModelManifestTest {
         val manifest = loader.parse(sample)
         assertEquals("gemma-4-e2b", manifest.findByFolder("brain/gemma-4-e2b")!!.id)
         assertNull(manifest.findByFolder("brain/gemma-4-e4b"))
-        assertEquals("sherpa-asr-indic", manifest.findByFolder("speech/shared/sherpa-asr-indic")!!.id)
+        assertEquals("test-archive-asr", manifest.findByFolder("speech/shared/test-archive-asr")!!.id)
         assertEquals("sherpa-tts-en", manifest.findByFolder("speech/languages/en-IN/tts")!!.id)
     }
 
@@ -169,10 +177,10 @@ class ModelManifestTest {
     fun parsesArchiveAndBundledAssetMetadata() {
         val manifest = loader.parse(sample)
 
-        val indicFile = manifest.find("sherpa-asr-indic")!!.files.single()
+        val indicFile = manifest.find("test-archive-asr")!!.files.single()
         assertTrue(indicFile.archive)
         assertEquals(
-            "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12",
+            "test-archive-asr-v1",
             indicFile.extractsTo
         )
         assertNull(indicFile.asset)
@@ -195,7 +203,7 @@ class ModelManifestTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun duplicateIdsAreRejected() {
-        loader.parse(sample.replace("\"sherpa-asr-indic\"", "\"gemma-4-e2b\""))
+        loader.parse(sample.replace("\"test-archive-asr\"", "\"gemma-4-e2b\""))
     }
 
     @Test fun currentManifestVersionSevenRetainsAllPreviousVersions() {

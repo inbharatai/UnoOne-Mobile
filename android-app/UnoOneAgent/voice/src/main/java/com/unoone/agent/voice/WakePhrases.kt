@@ -38,8 +38,8 @@ object WakePhrases {
     )
 
     /**
-     * Prefixes accepted by the independent Omnilingual-STT wake fallback. The low-latency native
-     * KWS remains English because the shipped streaming transducer is English-only; these native
+     * Prefixes accepted by the independent TinyASR wake fallback. The low-latency native
+     * KWS uses its own English model; these native
      * phrases make a complete one-breath wake command work in English and Hindi.
      * Longer phrases must precede their shorter forms.
      */

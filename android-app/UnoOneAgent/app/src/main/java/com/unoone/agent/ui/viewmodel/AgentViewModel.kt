@@ -40,12 +40,12 @@ import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Coarse device readiness shown as a chip on the Agent screen:
- * - [OFFLINE] (green): Sherpa STT+TTS active, no system fallback, brain loaded — full local stack.
+ * - [OFFLINE] (green): TinyASR and offline TTS active, no system fallback, brain loaded — full local stack.
  * - [MODEL_LOADED] (green "LOADED"): the LLM brain is running; voice may be on the system
  *   fallback (a normal condition on most phones, not a model problem). 2026-11-14 owner
  *   direction: the MODEL state must be its own green signal — voice degradation is never
  *   allowed to colour the model-loaded chip amber.
- * - [LIMITED] (amber): no brain running, only voice (Sherpa or system fallback).
+ * - [LIMITED] (amber): no brain running, only voice (offline or system fallback).
  * - [NO_MODEL] (red): no brain and no usable voice.
  */
 enum class OfflineMode { OFFLINE, MODEL_LOADED, MODEL_LOADING, LIMITED, NO_MODEL }
@@ -53,11 +53,11 @@ enum class OfflineMode { OFFLINE, MODEL_LOADED, MODEL_LOADING, LIMITED, NO_MODEL
 /** Pure offline-mode ladder so the UI chip can be regression-tested (see OfflineModeLadderTest). */
 object OfflineModeLadder {
     /**
-     * Honest chip mapping. 2026-11-14 cure layer 1: with empty sherpa stubs (STT/TTS UNAVAILABLE)
+     * Honest chip mapping. 2026-11-14 cure layer 1: with missing speech engines (STT/TTS UNAVAILABLE)
      * and a RESIDENT brain, the previous fall-through `else` labeled the phone "NO MODEL" —
      * factually wrong while the model was loaded. Cure layer 2 (owner, same evening): "when
      * model is loaded it should be green and say loaded" — the MODEL is the thing the chip
-     * reports first, so any live brain without full-Sherpa voice is MODEL_LOADED (green),
+     * reports first, so any live brain without offline voice is MODEL_LOADED (green),
      * never amber over voice degradation. LIMITED/amber is reserved for running on voice alone;
      * NO_MODEL (red) for no brain AND no usable voice.
      *
@@ -68,10 +68,10 @@ object OfflineModeLadder {
      * "brain not set up" express card stays hidden.
      */
     fun derive(stt: VoiceRuntimeState, tts: VoiceRuntimeState, llm: Boolean, brainBusy: Boolean = false): OfflineMode = when {
-        llm && stt == VoiceRuntimeState.SHERPA && tts == VoiceRuntimeState.SHERPA -> OfflineMode.OFFLINE
+        llm && stt == VoiceRuntimeState.OFFLINE && tts == VoiceRuntimeState.OFFLINE -> OfflineMode.OFFLINE
         llm -> OfflineMode.MODEL_LOADED // brain live; voice never downgrades the model signal
         brainBusy -> OfflineMode.MODEL_LOADING
-        stt == VoiceRuntimeState.SHERPA || tts == VoiceRuntimeState.SHERPA -> OfflineMode.LIMITED
+        stt == VoiceRuntimeState.OFFLINE || tts == VoiceRuntimeState.OFFLINE -> OfflineMode.LIMITED
         stt == VoiceRuntimeState.UNAVAILABLE && tts == VoiceRuntimeState.UNAVAILABLE -> OfflineMode.NO_MODEL
         else -> OfflineMode.LIMITED // voice exists only via system fallback; no brain
     }

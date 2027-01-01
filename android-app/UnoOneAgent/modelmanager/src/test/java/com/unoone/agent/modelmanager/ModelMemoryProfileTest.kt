@@ -14,7 +14,7 @@ class ModelMemoryProfileTest {
         ModelFile("gemma-4-E2B-it.litertlm", "https://example.invalid/e2b", "f".repeat(64), 2_588_147_712L)))
     private val kws = ModelDescriptor("sherpa-kws-en", "speech/shared/sherpa-kws-en", ModelType.kws, "1", minRamMb = 256, files = listOf(
         ModelFile("encoder.onnx", "https://example.invalid/k", "e".repeat(64), 72_654_782L)))
-    private val archive = ModelDescriptor("sherpa-asr-indic", "speech/shared/x", ModelType.asr, "1", minRamMb = 2048, files = listOf(
+    private val archive = ModelDescriptor("test-archive", "speech/shared/x", ModelType.asr, "1", minRamMb = 2048, files = listOf(
         ModelFile("pack.tar.bz2", "https://example.invalid/a", "e".repeat(64), 292_571_207L, archive = true)))
 
     @Test fun brainProfileUsesSharedOverheadsAndRegistryContext() {

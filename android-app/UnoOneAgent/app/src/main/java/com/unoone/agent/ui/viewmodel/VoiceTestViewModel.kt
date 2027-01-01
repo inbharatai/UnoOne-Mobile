@@ -18,8 +18,8 @@ import kotlinx.coroutines.launch
 /**
  * Drives the Voice Test screen. Uses the **shared** application [VoiceModule] (the same instance
  * the orchestrator uses) so the test reflects real runtime state — unlike a throwaway VoiceModule.
- * Records for ~3s, transcribes via Sherpa, and shows text + confidence. Also speaks arbitrary text
- * to test TTS. Surfaces which engine is active (Sherpa / system fallback / unavailable).
+ * Records for ~3s, transcribes via TinyASR, and shows text + confidence. Also speaks arbitrary text
+ * to test TTS. Surfaces which engine is active (offline / system fallback / unavailable).
  */
 class VoiceTestViewModel(private val voiceModule: VoiceModule) : ViewModel() {
 
@@ -78,8 +78,8 @@ class VoiceTestViewModel(private val voiceModule: VoiceModule) : ViewModel() {
     }
 
     /**
-     * Records for ~3 seconds then transcribes. Real Sherpa path: capture PCM, run ASR, read
-     * confidence. If Sherpa is unavailable and the emergency fallback is disabled, surfaces a clear
+     * Records for ~3 seconds then transcribes. TinyASR path: capture PCM, run ASR, read
+     * confidence. If TinyASR is unavailable and the emergency fallback is disabled, surfaces a clear
      * "install the model" message instead of silently using cloud STT.
      */
     private var captureJob: kotlinx.coroutines.Job? = null

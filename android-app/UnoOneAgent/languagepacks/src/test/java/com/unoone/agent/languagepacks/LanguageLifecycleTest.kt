@@ -6,11 +6,12 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class LanguageLifecycleTest {
-    @Test fun englishInstallAndHindiRemovalRetainBilingualAsrAndWakeFallback() {
+    @Test fun englishInstallAndHindiRemovalRetainEnglishAsrAndWakeWord() {
         val manifest = LanguagePackCatalogLoader().parse(File("src/main/assets/language_packs.json").readText())
         val english = requireNotNull(manifest.find("en-IN-base"))
-        assertTrue(english.requiredModelIds.containsAll(listOf("sherpa-asr-indic", "sherpa-asr-en", "sherpa-tts-en")))
-        assertTrue("sherpa-asr-indic" in manifest.retainedDependencies("hi-IN-standard"))
+        assertTrue(english.requiredModelIds.containsAll(listOf("tinyasr-en", "sherpa-kws-en", "sherpa-tts-en")))
+        assertTrue("tinyasr-en" in manifest.retainedDependencies("hi-IN-standard"))
+        assertFalse("tinyasr-hi" in manifest.retainedDependencies("hi-IN-standard"))
         assertTrue("sherpa-kws-en" in manifest.retainedDependencies("hi-IN-standard"))
         assertFalse("sherpa-tts-hin" in manifest.retainedDependencies("hi-IN-standard"))
     }

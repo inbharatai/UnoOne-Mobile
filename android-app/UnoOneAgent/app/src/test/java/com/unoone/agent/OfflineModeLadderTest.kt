@@ -21,7 +21,7 @@ class OfflineModeLadderTest {
             for (tts in VoiceRuntimeState.entries) {
                 val mode = OfflineModeLadder.derive(stt, tts, llm = true)
                 assertNotEquals("stt=$stt tts=$tts", OfflineMode.NO_MODEL, mode)
-                if (stt == VoiceRuntimeState.SHERPA && tts == VoiceRuntimeState.SHERPA) {
+                if (stt == VoiceRuntimeState.OFFLINE && tts == VoiceRuntimeState.OFFLINE) {
                     assertEquals("stt=$stt tts=$tts", OfflineMode.OFFLINE, mode)
                 } else {
                     assertEquals("stt=$stt tts=$tts", OfflineMode.MODEL_LOADED, mode)
@@ -37,7 +37,7 @@ class OfflineModeLadderTest {
 
     @Test fun sherpaAndBrainIsFullyOffline() {
         assertEquals(OfflineMode.OFFLINE,
-            OfflineModeLadder.derive(VoiceRuntimeState.SHERPA, VoiceRuntimeState.SHERPA, llm = true))
+            OfflineModeLadder.derive(VoiceRuntimeState.OFFLINE, VoiceRuntimeState.OFFLINE, llm = true))
     }
 
     @Test fun brainWithSystemFallbackVoiceIsStillGreenLoaded() {
@@ -45,14 +45,14 @@ class OfflineModeLadderTest {
         assertEquals(OfflineMode.MODEL_LOADED,
             OfflineModeLadder.derive(VoiceRuntimeState.SYSTEM_FALLBACK, VoiceRuntimeState.SYSTEM_FALLBACK, llm = true))
         assertEquals(OfflineMode.MODEL_LOADED,
-            OfflineModeLadder.derive(VoiceRuntimeState.SYSTEM_FALLBACK, VoiceRuntimeState.SHERPA, llm = true))
+            OfflineModeLadder.derive(VoiceRuntimeState.SYSTEM_FALLBACK, VoiceRuntimeState.OFFLINE, llm = true))
     }
 
     @Test fun voiceWithoutBrainIsLimitedNotNoModel() {
         assertEquals(OfflineMode.LIMITED,
-            OfflineModeLadder.derive(VoiceRuntimeState.SHERPA, VoiceRuntimeState.SHERPA, llm = false))
+            OfflineModeLadder.derive(VoiceRuntimeState.OFFLINE, VoiceRuntimeState.OFFLINE, llm = false))
         assertEquals(OfflineMode.LIMITED,
-            OfflineModeLadder.derive(VoiceRuntimeState.SHERPA, VoiceRuntimeState.SYSTEM_FALLBACK, llm = false))
+            OfflineModeLadder.derive(VoiceRuntimeState.OFFLINE, VoiceRuntimeState.SYSTEM_FALLBACK, llm = false))
         assertEquals(OfflineMode.LIMITED,
             OfflineModeLadder.derive(VoiceRuntimeState.SYSTEM_FALLBACK, VoiceRuntimeState.SYSTEM_FALLBACK, llm = false))
     }

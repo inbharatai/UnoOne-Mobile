@@ -1088,7 +1088,7 @@ fun AgentScreen(
                     val sdPhase by com.unoone.agent.smartdeploy.SmartDeployMobile.phase
                         .collectAsState(initial = com.unoone.agent.smartdeploy.SmartDeployMobile.Phase.IDLE)
                     if (sttSetupState == "READY" && micGranted) {
-                        Text("Offline speech recognition is ready.", style = MaterialTheme.typography.bodySmall)
+                        Text("TinyASR is ready for offline speech recognition.", style = MaterialTheme.typography.bodySmall)
                     } else if (sdPhase == com.unoone.agent.smartdeploy.SmartDeployMobile.Phase.INSTALLING ||
                         sdPhase == com.unoone.agent.smartdeploy.SmartDeployMobile.Phase.DEFERRED) {
                         sdStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall) }

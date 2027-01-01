@@ -1,6 +1,5 @@
 package com.unoone.agent.voice
 
-import com.unoone.agent.voice.stt.SttMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -10,23 +9,20 @@ import org.junit.Test
 class VoiceLanguageMappingTest {
 
     @Test
-    fun englishSpokenLanguageSelectsTheEnglishTransducerRecognizer() {
-        // 2026-12-19 owner cure: the omnilingual recognizer script-garbled English commands
-        // ("open the calendar" decoded as Tamil glyphs and mis-routed), so the spoken-language
-        // setting now selects the recognizer. English → streaming English transducer.
+    fun englishUsesEnglishTinyAsr() {
         val asr = VoiceLanguage.asrSpec("en")
-        assertEquals("speech/shared/sherpa-asr-en", asr.folder)
-        assertEquals(SttMode.TRANSDUCER, asr.mode)
+        assertEquals("speech/shared/tinyasr-en", asr.folder)
+        assertEquals("en-ru-uk.tzf", asr.modelFile)
         assertEquals("en", asr.language)
         assertEquals("speech/languages/en-IN/tts", VoiceLanguage.ttsFolder("en"))
     }
 
     @Test
-    fun hindiUsesSharedOmnilingualAsr() {
+    fun hindiUsesHindiTinyAsr() {
         val asr = VoiceLanguage.asrSpec("hi")
-        assertEquals("speech/shared/sherpa-asr-indic", asr.folder)
-        assertEquals(SttMode.OMNILINGUAL, asr.mode)
-        assertEquals("auto", asr.language)
+        assertEquals("speech/shared/tinyasr-hi", asr.folder)
+        assertEquals("hi-mr-ur.tzf", asr.modelFile)
+        assertEquals("hi", asr.language)
     }
 
     @Test
@@ -37,14 +33,6 @@ class VoiceLanguageMappingTest {
     @Test
     fun kwsFolderUsesSharedVadPath() {
         assertEquals("speech/shared/sherpa-kws-en", VoiceLanguage.KWS_FOLDER)
-    }
-
-    @Test
-    fun kwsFallsBackToInstalledEnglishTransducer() {
-        assertEquals(
-            listOf("speech/shared/sherpa-kws-en", "speech/shared/sherpa-asr-en"),
-            VoiceLanguage.kwsFolders()
-        )
     }
 
     @Test
@@ -85,12 +73,10 @@ class VoiceLanguageMappingTest {
     }
 
     @Test
-    fun spokenLanguageSelectsTheRecognizerButVoiceChoiceStaysIndependent() {
-        // 2026-12-19 owner cure: English and Indian spoken languages now select DIFFERENT
-        // recognizers (English transducer vs omnilingual CTC); the reply-voice choice remains
-        // decoupled from recognition either way.
-        assertTrue(VoiceLanguage.asrSpec("en") != VoiceLanguage.asrSpec("hi"))
-        assertEquals(SttMode.OMNILINGUAL, VoiceLanguage.asrSpec("hi").mode)
+    fun languageTagsSelectTheSameModelAsTheirShortCodes() {
+        assertEquals(VoiceLanguage.asrSpec("en"), VoiceLanguage.asrSpec("en-IN"))
+        assertEquals(VoiceLanguage.asrSpec("hi"), VoiceLanguage.asrSpec("hi-IN"))
+        assertEquals(VoiceLanguage.asrSpec("en"), VoiceLanguage.asrSpec(null))
         assertTrue(VoiceLanguage.isSupported("hi"))
     }
 

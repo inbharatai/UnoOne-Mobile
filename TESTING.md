@@ -1,5 +1,22 @@
 # UnoOne Mobile verification
 
+## Android 0.13.0 beta 3
+
+**Build 23 · Xiaomi 14, Android 16, ARM64.** The release checker verifies the signing certificate, package ID, release settings, manifest, 22 native libraries and all three recognition assets. Android installed and opened the full app. The installed base APK matched the 166,580,545-byte release file with SHA-256 `e6519527a795fb82935edea9d60d0f486ee0974380d83d144417a4f755a54054`. On the Xiaomi 14, SmartDeploy downloaded, verified and activated Gemma 4 E2B. After the English pack downloaded, UnoOne ran its recognition and playback checks and reported “English is ready for offline conversations.” Tapping the microphone opened the Android audio permission prompt.
+
+The test harness loaded the APK’s Kotlin PCM converter, TinyASR JNI library, English and Hindi models, Silero VAD and transcript parser on the phone through ADB.
+
+| Set | Recordings | Result |
+| --- | ---: | --- |
+| English, human recordings | 24 | 6.13% word error rate |
+| Hindi, human recordings | 24 | 8.22% word error rate |
+| English, synthetic commands | 96 | 74 exact matches |
+| English, synthetic names | 96 | 63 exact matches, one empty transcript |
+
+The phone returned an empty transcript for two seconds of silence. The harness passed the transcript “What is the day today?” to UnoOne’s local date handler. It returned “Today is Friday, 1 January 2027.” The English VITS voice synthesized the answer at 22,050 Hz and Android AudioTrack played all 97,840 frames. The test used recorded input and code loaded from the signed APK. Live microphone capture, wake detection and open-ended chat require separate checks.
+
+The five debug modules ran 2,146 tests with 2,144 passing, two skipped and zero failures. The signed variant’s app unit suite also passed 1,358 tests with two skipped and zero failures. These suites overlap. Android instrumentation tests compiled.
+
 ## Android 0.13.0 beta 2
 
 **Build 22 · Signed Android beta.** The APK verifier checked the trusted signing certificate, package ID, version, release settings, feature markers, E2B manifest and alignment of 21 ARM64 libraries. The phone ran the same APK as the release. The results below identify the builds tested.

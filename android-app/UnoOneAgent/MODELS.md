@@ -21,13 +21,19 @@ The signed APKs use arm64-v8a and require Android 9 or newer. Gemma 4 E2B has an
 
 Open **Model status → Planning profile**. Choose GUI-Owl for experimental screen tasks, review its download and verify both files. Use **Verify & activate** if the bundle is staged. Startup needs enough free memory for both inference and image processing. Choose Gemma 4 E2B again for chat and drafting.
 
-One profile runs at a time. Switching preserves installed files. Android Beta 2 uses a pinned catalog. Import a compatible GGUF in [UnoOne Power for Windows](https://github.com/inbharatai/UnoOne-Power) if you want another model. The packs below change speech support only.
+One profile runs at a time. Switching preserves installed files. Android Beta 3 uses a pinned catalog. Import a compatible GGUF in [UnoOne Power for Windows](https://github.com/inbharatai/UnoOne-Power) if you want another model. The packs below change speech support only.
 
-## Speech packs (sherpa-onnx)
+## Speech on Android
 
-English ASR, English wake word and English TTS are the baseline. Hindi, Bengali, Tamil, Telugu,
-Kannada and Malayalam are supported. Assamese, Marathi, Gujarati, Punjabi, Odia and Urdu are marked
-"planned" and have no packs yet — that is expected.
+The signed APK includes TinyASR and its English and Hindi recognition models. The selected voice language determines which recognizer loads. The app stages the selected files locally, verifies them and runs a silence check before activating them. The Hindi pack remains in testing. English is the downloadable baseline.
+
+| English component | Source | Role |
+| --- | --- | --- |
+| `tinyasr-en` | 40.46 MB from the APK | Transcribes microphone and wake commands at 16 kHz. |
+| `sherpa-kws-en` | 72.65 MB download | Detects Hey Uno. |
+| `sherpa-tts-en` | Voice and pronunciation dictionary from the speech pack | Reads replies aloud. |
+
+Choose **Set up offline voice** and review the English pack. If you already use an older beta, finish the new pack setup after updating. The app keeps earlier files. On Android 12 and newer, the microphone picker also offers optional on-device Android recognition where supported. Choose **UnoOne offline** to use TinyASR.
 
 ## Verification
 
@@ -40,6 +46,6 @@ files and asks you to approve again.
 - Gemma: Gemma Terms of Use (Google).
 - GUI-Owl: declared MIT on the model card, Apache-2.0 in the GGUF metadata — unresolved; no
   commercial-clearance claim.
-- Speech packs and sherpa-onnx runtime: Apache-2.0.
+- TinyASR and Sherpa-ONNX runtimes: Apache-2.0. Model and dictionary terms vary by source. See the component notices.
 
 See `THIRD_PARTY_NOTICES.md`.

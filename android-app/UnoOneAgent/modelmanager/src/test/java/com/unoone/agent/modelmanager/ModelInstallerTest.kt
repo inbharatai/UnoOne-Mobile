@@ -302,7 +302,7 @@ class ModelInstallerTest {
 
     @Test fun identicalFileAlreadyOnThePhoneIsCopiedNotDownloaded() {
         val bytes = "the-same-encoder".toByteArray()
-        File(base, "speech/shared/sherpa-asr-en").mkdirs(); File(base, "speech/shared/sherpa-asr-en/encoder.onnx").writeBytes(bytes)
+        File(base, "speech/shared/unrelated-model").mkdirs(); File(base, "speech/shared/unrelated-model/encoder.onnx").writeBytes(bytes)
         // an unreachable URL: if the copy did not happen the install would fail
         val d = ModelDescriptor("m", "speech/shared/sherpa-kws-en", ModelType.kws, "v1", files = listOf(ModelFile("encoder.onnx", "http://127.0.0.1:9/none", hash(bytes), bytes.size.toLong())))
         assertArrayEquals(bytes, File(staged(run(d)), "encoder.onnx").readBytes())

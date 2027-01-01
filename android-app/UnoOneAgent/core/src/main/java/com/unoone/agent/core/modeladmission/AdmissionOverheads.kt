@@ -17,7 +17,7 @@ package com.unoone.agent.core.modeladmission
 object AdmissionOverheads {
     private const val MIB = 1024L * 1024L
 
-    /** `speech_ram_bytes`: resident sherpa ASR/TTS/KWS while a brain is loaded. */
+    /** `speech_ram_bytes`: resident TinyASR and Sherpa TTS/KWS while a brain is loaded. */
     const val SPEECH_RAM_BYTES: Long = 256L * MIB
     /** `runtime_ram_bytes`: native runtime (LiteRT-LM / MNN / llama.cpp) allocator + graph overhead. */
     const val RUNTIME_RAM_BYTES: Long = 512L * MIB

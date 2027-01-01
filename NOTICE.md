@@ -20,6 +20,7 @@ A visible fork notice can be as simple as this.
 - Gradle builds only the public adapter. Kotlin integration tests distinguish optional fixtures from the checks a contributor can run on a clean clone. Personal examples in a small number of tests and comments have been replaced with synthetic names.
 - The wrapper JAR matches Gradle 8.11.1. The Gradle distribution checksum is pinned. The launcher uses the purple eye O from the [UnoOne wordmark](brand/README.md).
 - The source tree excludes the optional recall vector file and pronunciation archive. English voice setup downloads the pronunciation dictionary separately from Sherpa. A bounded English synonym lookup handles some phrasing changes without the optional vector table. The original private release verifier continues to require the release assets.
+- TinyASR sources and model weights use Apache 2.0. Silero VAD uses MIT. The [third-party notices](android-app/UnoOneAgent/THIRD_PARTY_NOTICES.md) include the upstream revision and training data attribution.
 - The root guides, repository checks, issue forms and artwork support this public edition. The three `brand/beta-*.png` screenshots show the signed build 19 on an isolated emulator. Media under the Android directory documents an earlier beta.
 
 Do not assume a public source checkout is authorized for app-store upload. See [the contribution guide](CONTRIBUTING.md) for ways to share a change.

@@ -153,7 +153,7 @@ private fun LanguagePackCard(
                     !row.downloadable -> "Offline voice for this language is still in testing."
                     row.verified -> "Files verified. Activate to use this voice."
                     row.installed -> "Check the files and repair any incomplete downloads."
-                    else -> "Download the speech recognizer, voice and pronunciation data over Wi-Fi."
+                    else -> "TinyASR is included. Download the voice, pronunciation data and Hey Uno wake word over Wi-Fi."
                 },
                 style = MaterialTheme.typography.bodyMedium
             )

@@ -57,8 +57,8 @@ import com.unoone.agent.voice.VoiceAgentRuntime
 
 /**
  * STT/TTS test screen: verifies offline voice works before relying on it. Records 3s → transcribes
- * via Sherpa → shows text + confidence; types text → speaks via the active TTS engine. Shows which
- * engine is active so the user knows whether they are truly offline (Sherpa) or on the emergency
+ * via TinyASR → shows text + confidence; types text → speaks via the active TTS engine. Shows which
+ * engine is active so the user knows whether they are truly offline or on the emergency
  * system fallback. Reached from Settings.
  */
 @Composable
@@ -111,8 +111,8 @@ fun VoiceTestScreen(viewModel: VoiceTestViewModel, onBack: () -> Unit) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text("Listening and speaking", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Spacer(modifier = Modifier.height(8.dp))
-                EngineLine("Hearing", engine.stt, engine.sttReady)
-                EngineLine("Speaking", engine.tts, engine.ttsReady)
+                EngineLine("Hearing", "TinyASR", engine.stt, engine.sttReady)
+                EngineLine("Speaking", "Sherpa", engine.tts, engine.ttsReady)
                 Text(
                     "Language: ${VoiceLanguage.displayName(engine.language)} (${VoiceLanguage.localeTag(engine.language)})",
                     style = MaterialTheme.typography.bodySmall
@@ -224,7 +224,7 @@ fun VoiceTestScreen(viewModel: VoiceTestViewModel, onBack: () -> Unit) {
                     Text(transcript, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
                     val pct = (confidence * 100).toInt()
                     Text(
-                        "Confidence: $pct%",
+                        "Transcript quality estimate $pct%",
                         style = MaterialTheme.typography.bodySmall,
                         color = if (confidence >= 0.6f) DoneGreen else if (confidence > 0f) SafetyOrange else FailedRed
                     )
@@ -272,7 +272,7 @@ fun VoiceTestScreen(viewModel: VoiceTestViewModel, onBack: () -> Unit) {
 }
 
 @Composable
-private fun EngineLine(label: String, state: VoiceRuntimeState, ready: Boolean) {
+private fun EngineLine(label: String, offlineEngine: String, state: VoiceRuntimeState, ready: Boolean) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -280,7 +280,8 @@ private fun EngineLine(label: String, state: VoiceRuntimeState, ready: Boolean) 
     ) {
         Text(label, fontWeight = FontWeight.SemiBold)
         val (text, color) = when (state) {
-            VoiceRuntimeState.SHERPA -> "Sherpa (offline)" to DoneGreen
+            VoiceRuntimeState.OFFLINE -> if (ready) "$offlineEngine (offline)" to DoneGreen
+                else "Unavailable" to FailedRed
             VoiceRuntimeState.SYSTEM_FALLBACK -> "System fallback" to SafetyOrange
             VoiceRuntimeState.UNAVAILABLE -> "Unavailable" to FailedRed
         }

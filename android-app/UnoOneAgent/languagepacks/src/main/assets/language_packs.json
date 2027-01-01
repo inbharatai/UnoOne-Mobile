@@ -6,15 +6,15 @@
       "languageCode": "en-IN",
       "displayName": "English",
       "nativeName": "English",
-      "version": "1.0.0-baseline",
+      "version": "1.1.0-baseline",
       "status": "baseline",
-      "requiredModelIds": ["sherpa-asr-indic", "sherpa-asr-en", "sherpa-tts-en"],
-      "optionalModelIds": ["sherpa-kws-en"],
+      "requiredModelIds": ["tinyasr-en", "sherpa-kws-en", "sherpa-tts-en"],
+      "optionalModelIds": [],
       "required": true,
       "removable": false,
       "downloadable": true,
       "minimumRamMb": 2048,
-      "notes": "Current integrity-verified baseline. Physical-device speech qualification remains required."
+      "notes": "English uses bundled TinyASR, the Hey Uno wake word and the English offline voice."
     },
     {
       "id": "as-IN-standard",
@@ -36,11 +36,11 @@
       "nativeName": "हिन्दी",
       "version": "1.0.0-baseline",
       "status": "baseline",
-      "requiredModelIds": ["sherpa-asr-indic", "sherpa-tts-hin"],
+      "requiredModelIds": ["tinyasr-hi", "sherpa-tts-hin"],
       "optionalModelIds": ["sherpa-kws-en"],
       "downloadable": false,
       "minimumRamMb": 3072,
-      "notes": "Qualified offline (native-script round-trip on the primary device); held display-only — the shipped voice path is the mobile English TTS. Flip downloadable=true when the multilingual voice lane ships."
+      "notes": "Hindi uses bundled TinyASR. The Hindi voice pack is pending device qualification."
     },
     {
       "id": "bn-IN-standard",
@@ -49,11 +49,11 @@
       "nativeName": "বাংলা",
       "version": "1.0.0-baseline",
       "status": "baseline",
-      "requiredModelIds": ["sherpa-asr-indic", "sherpa-tts-ben"],
+      "requiredModelIds": ["sherpa-tts-ben"],
       "optionalModelIds": ["sherpa-kws-en"],
       "downloadable": false,
       "minimumRamMb": 3072,
-      "notes": "Qualified offline (native-script round-trip on the primary device); held display-only — the shipped voice path is the mobile English TTS. Flip downloadable=true when the multilingual voice lane ships."
+      "notes": "Display only. The existing voice model requires a qualified TinyASR language pair before activation."
     },
     {
       "id": "mr-IN-standard",
@@ -106,11 +106,11 @@
       "nativeName": "தமிழ்",
       "version": "1.0.0-baseline",
       "status": "baseline",
-      "requiredModelIds": ["sherpa-asr-indic", "sherpa-tts-tam"],
+      "requiredModelIds": ["sherpa-tts-tam"],
       "optionalModelIds": ["sherpa-kws-en"],
       "downloadable": false,
       "minimumRamMb": 3072,
-      "notes": "Qualified offline (native-script round-trip on the primary device); held display-only — the shipped voice path is the mobile English TTS. Flip downloadable=true when the multilingual voice lane ships."
+      "notes": "Display only. The existing voice model requires a qualified TinyASR language pair before activation."
     },
     {
       "id": "te-IN-standard",
@@ -119,11 +119,11 @@
       "nativeName": "తెలుగు",
       "version": "1.0.0-baseline",
       "status": "baseline",
-      "requiredModelIds": ["sherpa-asr-indic", "sherpa-tts-tel"],
+      "requiredModelIds": ["sherpa-tts-tel"],
       "optionalModelIds": ["sherpa-kws-en"],
       "downloadable": false,
       "minimumRamMb": 3072,
-      "notes": "Qualified offline (native-script round-trip on the primary device); held display-only — the shipped voice path is the mobile English TTS. Flip downloadable=true when the multilingual voice lane ships."
+      "notes": "Display only. The existing voice model requires a qualified TinyASR language pair before activation."
     },
     {
       "id": "kn-IN-standard",
@@ -132,11 +132,11 @@
       "nativeName": "ಕನ್ನಡ",
       "version": "1.0.0-baseline",
       "status": "baseline",
-      "requiredModelIds": ["sherpa-asr-indic", "sherpa-tts-kan"],
+      "requiredModelIds": ["sherpa-tts-kan"],
       "optionalModelIds": ["sherpa-kws-en"],
       "downloadable": false,
       "minimumRamMb": 3072,
-      "notes": "Qualified offline (native-script round-trip on the primary device); held display-only — the shipped voice path is the mobile English TTS. Flip downloadable=true when the multilingual voice lane ships."
+      "notes": "Display only. The existing voice model requires a qualified TinyASR language pair before activation."
     },
     {
       "id": "ml-IN-standard",
@@ -145,11 +145,11 @@
       "nativeName": "മലയാളം",
       "version": "1.0.0-baseline",
       "status": "baseline",
-      "requiredModelIds": ["sherpa-asr-indic", "sherpa-tts-mal"],
+      "requiredModelIds": ["sherpa-tts-mal"],
       "optionalModelIds": ["sherpa-kws-en"],
       "downloadable": false,
       "minimumRamMb": 3072,
-      "notes": "Qualified offline (native-script round-trip on the primary device); held display-only — the shipped voice path is the mobile English TTS. Flip downloadable=true when the multilingual voice lane ships."
+      "notes": "Display only. The existing voice model requires a qualified TinyASR language pair before activation."
     },
     {
       "id": "ur-IN-standard",

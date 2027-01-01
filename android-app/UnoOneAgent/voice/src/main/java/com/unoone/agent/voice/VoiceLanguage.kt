@@ -1,16 +1,12 @@
 package com.unoone.agent.voice
 
-import com.unoone.agent.voice.stt.SttMode
 import com.unoone.agent.core.util.Logger
 
-/**
- * Offline speech mapping for the two reply languages supported by UnoOne.
- *
- * The next migration phase replaces this hard-coded catalogue with signed downloadable language
- * packs. Until then, every path here must match `models_manifest.json` exactly so the normalized
- * model filesystem does not break the existing offline voice runtime.
- */
-data class AsrSpec(val folder: String, val mode: SttMode, val language: String)
+/** The model ID and on-disk location are tied to the selected recognition language. */
+data class AsrSpec(val language: String, val modelFile: String) {
+    val id = "tinyasr-$language"
+    val folder = "speech/shared/$id"
+}
 
 object VoiceLanguage {
     data class LanguageRequest(
@@ -159,39 +155,16 @@ object VoiceLanguage {
         "hi" to "speech/languages/hi-IN/tts"
     )
 
-    const val BILINGUAL_ASR_FOLDER = "speech/shared/sherpa-asr-indic"
-    const val ENGLISH_TRANSCRIBER_FOLDER = "speech/shared/sherpa-asr-en"
-
     fun ttsFolder(lang: String): String =
         ttsFolderByCode[lang] ?: ttsFolderByCode.getValue(DEFAULT)
 
-    /**
-     * Input recognition by spoken language. 2026-12-19 owner cure: the omnilingual recognizer
-     * script-garbled English speech (an English command decoded as Tamil glyphs and routed to the
-     * wrong brain lane), so the spoken-language setting now selects the recognizer: English uses
-     * the streaming English transducer; every enabled Indian language keeps the omnilingual CTC
-     * (cross-language + code-switched speech). The engine loader falls back to the omnilingual
-     * model when the English bundle is not installed.
-     */
-    fun inputAsrSpec(lang: String? = null): AsrSpec =
-        if (normalize(lang ?: DEFAULT) == "en")
-            AsrSpec(ENGLISH_TRANSCRIBER_FOLDER, SttMode.TRANSDUCER, "en")
-        else AsrSpec(BILINGUAL_ASR_FOLDER, SttMode.OMNILINGUAL, "auto")
+    fun asrSpec(lang: String? = null): AsrSpec = when (normalize(lang ?: DEFAULT)) {
+        "hi" -> AsrSpec("hi", "hi-mr-ur.tzf")
+        else -> AsrSpec("en", "en-ru-uk.tzf")
+    }
 
-    /**
-     * Compatibility alias retained for model-install and diagnostic callers.
-     * 2026-12-19 owner cure: [lang] now selects the recognizer (English transducer vs omnilingual).
-     */
-    fun asrSpec(lang: String? = null): AsrSpec = inputAsrSpec(lang)
-
-    const val KWS_FOLDER = "speech/shared/sherpa-kws-en"
-
-    /**
-     * Wake-word models in priority order. The dedicated KWS download and the English streaming
-     * ASR use the same transducer files, so the already-installed English model is a safe offline
-     * fallback when the optional KWS model was not downloaded. This is not a VAD model.
-     */
-    fun kwsFolders(): List<String> = listOf(KWS_FOLDER, ENGLISH_TRANSCRIBER_FOLDER).distinct()
+    const val KWS_ID = "sherpa-kws-en"
+    const val KWS_FOLDER = "speech/shared/$KWS_ID"
 
     fun isSupported(code: String): Boolean = SUPPORTED.any { it.code == code }
 

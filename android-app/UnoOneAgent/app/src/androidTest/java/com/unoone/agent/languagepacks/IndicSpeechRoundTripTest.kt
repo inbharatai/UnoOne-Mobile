@@ -4,9 +4,9 @@ import android.content.Context
 import android.util.Log
 import androidx.test.core.app.ApplicationProvider
 import com.unoone.agent.core.model.Result
+import com.unoone.agent.modelmanager.ModelManager
 import com.unoone.agent.voice.VoiceLanguage
-import com.unoone.agent.voice.stt.SherpaSttEngine
-import com.unoone.agent.voice.stt.SttMode
+import com.unoone.agent.voice.stt.TinyAsrEngine
 import com.unoone.agent.voice.tts.SherpaTtsEngine
 import com.unoone.agent.voice.tts.SynthesizedSpeech
 import org.junit.Assert.assertTrue
@@ -16,7 +16,7 @@ import java.nio.ByteOrder
 
 /**
  * Functional bilingual speech gate. Synthesizes fixed English and Hindi sentences with installed
- * offline TTS, resamples them to the recognizer's 16 kHz input, feeds them into Omnilingual STT,
+ * offline TTS, resamples them to the recognizer's 16 kHz input, feeds them into TinyASR STT,
  * and verifies the expected script. This catches wrong-language routing, empty PCM, and an
  * initialized-but-nonfunctional recognizer without needing network or microphone fixtures.
  */
@@ -34,33 +34,13 @@ class IndicSpeechRoundTripTest {
     )
 
     @Test
-    fun englishAndHindiRoundTripThroughOneOmnilingualRecognizer() {
+    fun englishAndHindiRoundTripThroughTinyAsr() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val root = context.getExternalFilesDir("models")?.absolutePath
-            ?: context.filesDir.resolve("models").absolutePath
-        val productionRoot = "$root/${VoiceLanguage.asrSpec("hi").folder}"
-        val evaluationRoot = context.filesDir.resolve("omnilingual-eval").absolutePath
-        val evaluationFiles = SherpaSttEngine.resolveOmnilingualFiles(evaluationRoot)
-        if (SherpaSttEngine.resolveOmnilingualFiles(productionRoot) == null && evaluationFiles != null) {
-            val productionTop = java.io.File(
-                productionRoot,
-                evaluationFiles.model.parentFile!!.name
-            ).apply { mkdirs() }
-            evaluationFiles.model.copyTo(productionTop.resolve("model.int8.onnx"), overwrite = true)
-            evaluationFiles.tokens.copyTo(productionTop.resolve("tokens.txt"), overwrite = true)
-        }
-        val asrRoot = if (SherpaSttEngine.resolveOmnilingualFiles(productionRoot) != null) {
-            productionRoot
-        } else {
-            evaluationRoot
-        }
-
+        val manager = ModelManager(context)
         val failures = mutableListOf<String>()
         cases.forEach { case ->
-            val tts = SherpaTtsEngine(
-                context,
-                "$root/${VoiceLanguage.ttsFolder(case.code)}"
-            )
+            val ttsId = if (case.code == "hi") "sherpa-tts-hin" else "sherpa-tts-en"
+            val tts = SherpaTtsEngine(context, requireNotNull(manager.resolvedSpeechFolder(ttsId)).absolutePath)
             val ttsInit = tts.initialize()
             if (ttsInit !is Result.Success) {
                 failures += "${case.code}: TTS init failed"
@@ -74,15 +54,11 @@ class IndicSpeechRoundTripTest {
             }
             val audio = (speech as Result.Success).data
 
-            val stt = SherpaSttEngine(
-                context,
-                asrRoot,
-                SttMode.OMNILINGUAL,
-                case.code
-            )
+            val spec = VoiceLanguage.asrSpec(case.code)
+            val stt = TinyAsrEngine(context, requireNotNull(manager.resolvedSpeechFolder(spec.id)).absolutePath, spec)
             val sttInit = stt.initialize()
             if (sttInit !is Result.Success) {
-                failures += "${case.code}: Omnilingual init failed"
+                failures += "${case.code}: TinyASR init failed"
                 tts.release()
                 return@forEach
             }

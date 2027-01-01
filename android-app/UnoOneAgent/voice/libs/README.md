@@ -1,6 +1,6 @@
 # Sherpa-ONNX speech runtime (optional local AAR)
 
-UnoOne's offline speech (STT / TTS / wake-word) runs on **Sherpa-ONNX**. The primary resolution
+UnoOne uses **Sherpa-ONNX** for spoken replies and the wake word. The primary resolution
 path is the Maven dependency declared in `../build.gradle.kts`:
 
 ```kotlin
@@ -31,22 +31,10 @@ implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.aar"))))
 Only one source is needed — keep the Maven coordinate **or** the local AAR. Having both is
 harmless (Gradle deduplicates), but the AAR takes precedence on the compile classpath.
 
-## Model files (not included)
+## Offline speech models
 
-The AAR provides the native runtime only. The actual model files go in the device's
-`Android/data/com.unoone.agent/files/models/`:
+[The model guide](../../MODELS.md) describes the English pack. The app verifies the downloaded Sherpa wake-word files and the VITS voice before activation. TinyASR uses a separate Rust library and bundled, hash-verified recognition models. See [build instructions](../../BUILDING.md) for local model caching.
 
-- `sherpa-asr-en/` — `encoder.onnx`, `decoder.onnx`, `joiner.onnx`, `tokens.txt` (English streaming zipformer transducer ASR, int8)
-- `speech/shared/sherpa-asr-indic/` — the extracted official Omnilingual 300M CTC int8 archive containing `model.int8.onnx` and `tokens.txt` (shared offline ASR for hi/bn/ta/te/kn/ml)
-- `sherpa-tts-en/` — `model.onnx`, `tokens.txt`, `espeak-ng-data/` (Coqui VITS TTS, English, espeak frontend)
-- `sherpa-tts-hin/` / `sherpa-tts-ben/` / `sherpa-tts-tam/` / `sherpa-tts-tel/` / `sherpa-tts-kan/` / `sherpa-tts-mal/` — `model.onnx`, `tokens.txt` each (MMS VITS TTS, character frontend, no espeak)
-- `vad/` — `encoder.onnx`, `decoder.onnx`, `joiner.onnx`, `tokens.txt` (English online transducer KWS / wake-word — always English; no Indic KWS model exists)
+The shared voice module opens and tests the exact staged models before committing the language selection. The existing speech runtime stays available until the new set passes these checks. The app retains previous files during upgrades.
 
-Download models from the sherpa-onnx model zoo. The app's **Model Status** screen verifies each
-file's SHA-256 against `models_manifest.json` and reports health/missing state.
-
-## Current activation and evidence boundary
-
-The legacy locations above remain read-only compatibility inputs, not the only runtime paths. Verified staged bundles can now be explicitly activated through `VoiceModule` and atomic speech preference routing after real constructor/decode/synthesis smoke and fresh post-hash admission. A plain download remains **Staged**, not installed. One shared lifecycle owner pauses/drains passive capture and excludes new audio, retains old engines until commit, and quarantines uncertain close. Speech deletion is refused; original assets and legacy bytes remain intact.
-
-These are source repairs with bounded host tests/typechecks, **not a physical cold EN/HI, microphone, native-close or running-service acceptance pass**. See root `DEVICE_TEST_PLAN.md` and `docs/SPEECH_ARCHITECTURE.md` (both relative to the ZIP repository root).
+[Test results](../../../../TESTING.md)

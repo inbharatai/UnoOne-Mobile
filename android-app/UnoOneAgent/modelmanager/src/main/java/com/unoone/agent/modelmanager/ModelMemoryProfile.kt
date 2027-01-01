@@ -48,7 +48,7 @@ object ModelMemoryProfile {
             reviewedSpeech -> d.speechWorkingSetEstimateBytes
             hasArchive || bytes <= 0L -> null
             spec != null -> AdmissionOverheads.workingSetEstimateBytes(bytes, spec.defaultContextTokens)
-            // Speech packs: no KV cache; runtime overhead only (sherpa-onnx is small, but never zero).
+            // Speech packs: no KV cache; runtime overhead only.
             else -> Math.addExact(bytes, AdmissionOverheads.RUNTIME_RAM_BYTES)
         }
         return ManualAdmission.Profile(
@@ -60,7 +60,8 @@ object ModelMemoryProfile {
             minimumTotalRam = minimumTotalRamBytes(spec?.minimumRamMb ?: d.minRamMb),
             workingSetEstimate = workingSet,
             heapReserve = AdmissionOverheads.HEAP_BYTES,
-            requiredLibraries = requiredLibraries(spec?.runtime),
+            requiredLibraries = if (d.type == ModelType.asr) setOf("libunoone_tinyasr.so")
+                else requiredLibraries(spec?.runtime),
             availableReserve = AdmissionOverheads.AVAILABLE_RESERVE_BYTES,
             diskHeadroom = AdmissionOverheads.DISK_HEADROOM_BYTES,
             osReserve = AdmissionOverheads.OS_RESERVE_BYTES

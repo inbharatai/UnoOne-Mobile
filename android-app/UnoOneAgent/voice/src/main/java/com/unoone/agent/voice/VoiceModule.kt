@@ -8,8 +8,7 @@ import com.unoone.agent.core.runtime.AgentRuntimeGate
 import com.unoone.agent.core.util.Logger
 import com.unoone.agent.voice.recorder.AudioRecorder
 import com.unoone.agent.voice.stt.AndroidSttEngine
-import com.unoone.agent.voice.stt.SherpaSttEngine
-import com.unoone.agent.voice.stt.SttMode
+import com.unoone.agent.voice.stt.TinyAsrEngine
 import com.unoone.agent.voice.tts.SherpaTtsEngine
 import com.unoone.agent.voice.tts.TtsPlayer
 import kotlinx.coroutines.ensureActive
@@ -29,22 +28,22 @@ import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Which STT/TTS runtime is active. Used by the offline-mode indicator and the voice test screen
- * to tell the user whether they are running fully offline (SHERPA), on the emergency system
+ * to tell the user whether they are running fully offline (OFFLINE), on the emergency system
  * fallback (SYSTEM_FALLBACK — not truly offline), or have no engine (UNAVAILABLE).
  */
-enum class VoiceRuntimeState { SHERPA, SYSTEM_FALLBACK, UNAVAILABLE }
+enum class VoiceRuntimeState { OFFLINE, SYSTEM_FALLBACK, UNAVAILABLE }
 
 class VoiceModule(private val context: Context) {
 
     private val recorder = AudioRecorder()
-    @Volatile private var sttEngine: SherpaSttEngine? = null
+    @Volatile private var sttEngine: TinyAsrEngine? = null
     @Volatile private var ttsEngine: SherpaTtsEngine? = null
     @Volatile private var activeSttKey: String = ""
     @Volatile private var activeTtsKey: String = ""
     @Volatile private var androidStt: AndroidSttEngine? = null
     private val ttsPlayer = TtsPlayer(context)
 
-    // Sherpa is the default. The Android system SpeechRecognizer is used ONLY as an explicit,
+    // TinyASR is the default. The Android system SpeechRecognizer is used ONLY as an explicit,
     // opt-in emergency fallback — never silently. This keeps the "fully offline" promise honest.
     @Volatile private var useAndroidStt = false
 
@@ -177,7 +176,7 @@ class VoiceModule(private val context: Context) {
     }
 
     /**
-     * Ensure bilingual STT and the selected reply-language TTS are initialized.
+     * Ensure TinyASR and the selected reply-language TTS are initialized.
      *
      * Input recognition is deliberately independent from [lang]. Switching English/Hindi therefore
      * replaces only TTS and never tears down/reloads the 300M bilingual recognizer.
@@ -210,7 +209,7 @@ class VoiceModule(private val context: Context) {
         checkAuthority: () -> Unit = {}): Pair<Result<Unit>, Result<Unit>> =
         languageOwner.run { checkLifecycle ->
             val checkOwner = { checkLifecycle(); checkAuthority(); check(AgentRuntimeGate.isEnabled()) { "Agent disabled" }; SpeechNativeSafety.requireSafe() }
-            var candidateStt: SherpaSttEngine? = null
+            var candidateStt: TinyAsrEngine? = null
             var candidateTts: SherpaTtsEngine? = null
             var adopted = false
             val reinitJob = kotlinx.coroutines.currentCoroutineContext()[kotlinx.coroutines.Job]
@@ -218,7 +217,7 @@ class VoiceModule(private val context: Context) {
                 processMicrophoneLease::acquire, { processMicrophoneLease.release(it, true, true) }, VoiceService::releasePassivePause,
                 alive = { reinitJob == null || reinitJob.isActive })
             var switching = false
-            fun closeStt(engine: SherpaSttEngine) {
+            fun closeStt(engine: TinyAsrEngine) {
                 val ack = engine.releaseChecked(); SpeechNativeSafety.closed(engine, ack)
                 if (!ack) uncertainSpeechResources += engine
             }
@@ -240,22 +239,18 @@ class VoiceModule(private val context: Context) {
                 val language = VoiceLanguage.normalize(lang ?: currentLanguage())
                 val manager = com.unoone.agent.modelmanager.ModelManager(context)
                 val ttsId = if (language == "hi") "sherpa-tts-hin" else "sherpa-tts-en"
-                // 2026-12-19 owner cure: the spoken language selects the recognizer. English uses the
-                // streaming English transducer (the omnilingual model was scripting English commands
-                // as Tamil glyphs); Indian languages keep the omnilingual CTC for code-switched speech.
-                // Fallback: without an installed English bundle, the omnilingual model still loads.
-                val wantsEnglishTransducer = language == "en"
-                val ids = mutableListOf("sherpa-asr-indic", ttsId)
-                if (language == "en") ids += "sherpa-asr-en"
-                // Optional stages are NOT silently added to the reviewed dependency graph.
+                val asr = VoiceLanguage.asrSpec(language)
+                val sttCandidateId = asr.id
+                val ids = listOf(sttCandidateId, ttsId) +
+                    if (language == "en") listOf(VoiceLanguage.KWS_ID) else emptyList()
                 val candidates = ids.map { manager.speechCandidate(it, activateStaged) }
-                val sttCandidateId = if (wantsEnglishTransducer &&
-                    candidates.any { it.descriptor.id == "sherpa-asr-en" }) "sherpa-asr-en" else "sherpa-asr-indic"
-                val asr = if (sttCandidateId == "sherpa-asr-en") VoiceLanguage.asrSpec("en")
-                          else VoiceLanguage.asrSpec(null)
-                val sttRoot = candidates.first { it.descriptor.id == sttCandidateId }.root.absolutePath
-                val ttsRoot = candidates.first { it.descriptor.id == ttsId }.root.absolutePath
-                val desiredSttKey = sttKey(sttRoot, asr.mode, asr.language)
+                val sttCandidate = candidates.first { it.descriptor.id == sttCandidateId }
+                val ttsCandidate = candidates.first { it.descriptor.id == ttsId }
+                val sttRoot = sttCandidate.root.absolutePath
+                val ttsRoot = ttsCandidate.root.absolutePath
+                val sttBytes = requireNotNull(sttCandidate.descriptor.speechWorkingSetEstimateBytes)
+                val ttsBytes = requireNotNull(ttsCandidate.descriptor.speechWorkingSetEstimateBytes)
+                val desiredSttKey = sttKey(sttRoot, asr.language)
                 val allocating = candidates.filter { c -> when (c.descriptor.id) {
                     sttCandidateId -> sttEngine == null || activeSttKey != desiredSttKey
                     ttsId -> ttsEngine == null || activeTtsKey != ttsRoot
@@ -273,15 +268,15 @@ class VoiceModule(private val context: Context) {
                 checkAdmission()
                 checkOwner()
                 if (sttEngine == null || activeSttKey != desiredSttKey) {
-                    val engine = SherpaSttEngine(context, sttRoot, asr.mode, asr.language)
+                    val engine = TinyAsrEngine(context, sttRoot, asr)
                     checkAdmission()
                     candidateStt = engine // own cleanup before entering blocking JNI
                     check(com.unoone.agent.voice.stt.SpeechModelIntegrity.withCandidate(java.io.File(
                         sttRoot), ::checkAdmission) { engine.initialize() } is Result.Success) { "STT native initialization failed" }
                     checkOwner()
-                    allocated += candidates.first { it.descriptor.id == sttCandidateId }.descriptor.speechWorkingSetEstimateBytes!!
+                    allocated += sttBytes
                     // Native decode smoke, not an accuracy/recognition qualification claim.
-                    check(engine.transcribe(ByteArray(32000)) is Result.Success) { "STT native decode smoke failed" }
+                    check(engine.transcribe(ByteArray(32000)) == Result.Success("")) { "TinyASR silence check failed" }
                 }
                 if (ttsEngine == null || activeTtsKey != ttsRoot) {
                     val engine = SherpaTtsEngine(context, ttsRoot)
@@ -290,16 +285,15 @@ class VoiceModule(private val context: Context) {
                     check(com.unoone.agent.voice.stt.SpeechModelIntegrity.withCandidate(java.io.File(
                         ttsRoot), ::checkAdmission) { engine.initialize() } is Result.Success) { "TTS native initialization failed" }
                     checkOwner()
-                    allocated += candidates.first { it.descriptor.id == ttsId }.descriptor.speechWorkingSetEstimateBytes!!
+                    allocated += ttsBytes
                     val smoke = engine.synthesize(VoiceLanguage.testPhrase(language))
                     check(smoke is Result.Success && smoke.data.sampleRate > 0 &&
                         smoke.data.samples.isNotEmpty() && smoke.data.samples.all { it.isFinite() }) {
                         "TTS native synthesis smoke failed"
                     }
                 }
-                // Additional required English transducer / optional KWS must also be smoked at
-                // their EXACT candidate roots, not authorized by a different resident ASR.
-                for (dependency in candidates.filter { it.descriptor.id in setOf("sherpa-asr-en", "sherpa-kws-en") }) {
+                // Validate the dedicated wake model before committing the English pack.
+                for (dependency in candidates.filter { it.descriptor.id == VoiceLanguage.KWS_ID }) {
                     checkOwner()
                     checkAdmission()
                     val wake = com.unoone.agent.voice.stt.KeywordSpotterEngine(context,
@@ -324,12 +318,19 @@ class VoiceModule(private val context: Context) {
                 // Commit linearization: no suspension / cancellation check between preference and adoption.
                 val oldStt = sttEngine
                 val oldTts = ttsEngine
-                candidateStt?.let { sttEngine = it; activeSttKey = desiredSttKey; SpeechNativeSafety.adopt(it, candidates.first { c -> c.descriptor.id == "sherpa-asr-indic" }.descriptor.speechWorkingSetEstimateBytes!!) }
-                candidateTts?.let { ttsEngine = it; activeTtsKey = ttsRoot; SpeechNativeSafety.adopt(it, candidates.first { c -> c.descriptor.id == ttsId }.descriptor.speechWorkingSetEstimateBytes!!) }
-                useAndroidStt = false
-                sttState = VoiceRuntimeState.SHERPA
-                ttsState = VoiceRuntimeState.SHERPA
+                candidateStt?.let {
+                    sttEngine = it
+                    activeSttKey = desiredSttKey
+                    SpeechNativeSafety.adopt(it, sttBytes)
+                }
+                candidateTts?.let {
+                    ttsEngine = it
+                    activeTtsKey = ttsRoot
+                    SpeechNativeSafety.adopt(it, ttsBytes)
+                }
                 adopted = true
+                sttState = VoiceRuntimeState.OFFLINE
+                ttsState = VoiceRuntimeState.OFFLINE
                 if (candidateStt != null) oldStt?.let(::closeStt)
                 if (candidateTts != null) oldTts?.let(::closeTts)
                 // This synchronous notification also happens if the caller is cancelled on IO return.
@@ -400,7 +401,7 @@ class VoiceModule(private val context: Context) {
         }
         if (!isRecordingFlag.compareAndSet(false, true)) return Result.Error("Microphone busy; retry")
 
-        // Sherpa path (offline): record PCM, transcribe on stop.
+        // TinyASR path (offline): record PCM, transcribe on stop.
         // Emergency on-device Android path: the recognizer records its own audio; we drive it via async.
         // 2026-11-15 owner cure: with NO offline ASR installed and the old hard opt-in false,
         // every Listen tap refused and the caller only logged it — the chip looked dead. The
@@ -424,12 +425,12 @@ class VoiceModule(private val context: Context) {
             })
             Result.Success(Unit)
         } else {
-            // Sherpa offline path. If the Sherpa engine isn't initialized and the emergency Android
+            // TinyASR offline path. If the TinyASR engine isn't initialized and the emergency Android
             // fallback is disabled, refuse to record — otherwise stopAndTranscribe would NPE on
             // sttEngine!! and silently recording with no way to transcribe wastes the capture.
             if (sttEngine == null) {
                 isRecordingFlag.set(false)
-                return Result.Error("Offline STT model not installed. Install the Sherpa ASR model or enable the system fallback in Settings.")
+                return Result.Error("Offline STT model not installed. Install the offline voice pack or enable the system fallback in Settings.")
             }
             if (!recorder.hasPermission(context)) {
                 isRecordingFlag.set(false)
@@ -451,7 +452,7 @@ class VoiceModule(private val context: Context) {
     private suspend fun stopAndTranscribeOwned(owner: CaptureHandle, trace: LatencyToken? = null): Result<String> {
         var job: Deferred<Result<String>>? = null
         var pcm = ByteArray(0)
-        var engine: SherpaSttEngine? = null
+        var engine: TinyAsrEngine? = null
         val admitted = withContext(Dispatchers.IO) { captureOwnership.matching(owner) {
             if (!isRecordingFlag.getAndSet(false)) false
             else {
@@ -495,7 +496,7 @@ class VoiceModule(private val context: Context) {
     }
 
     /**
-     * Decode PCM captured by the background wake service through this application-owned Sherpa
+     * Decode PCM captured by the background wake service through this application-owned TinyASR
      * engine. VoiceService no longer constructs a second full STT model.
      */
     suspend fun transcribePcm(pcmData: ByteArray, trace: LatencyToken? = null): Result<String> = withContext(Dispatchers.IO) {
@@ -617,7 +618,7 @@ class VoiceModule(private val context: Context) {
         if (isSttInitialized()) return "READY"
         if (sttEngine != null) return "LOADING"
         val present = setupPresence.read(com.unoone.agent.modelmanager.ModelManager.speechInventoryRevision) {
-            val root = com.unoone.agent.modelmanager.ModelManager(context).resolvedSpeechFolder("sherpa-asr-indic")
+            val root = com.unoone.agent.modelmanager.ModelManager(context).resolvedSpeechFolder(VoiceLanguage.asrSpec(currentLanguage()).id)
             root != null && root.isDirectory && root.listFiles()?.isNotEmpty() == true
         }
         return if (present) "LOADING" else "MISSING"
@@ -655,6 +656,6 @@ class VoiceModule(private val context: Context) {
         }
     }
 
-    private fun sttKey(modelDir: String, mode: SttMode, language: String): String =
-        "$modelDir|$mode|$language"
+    private fun sttKey(modelDir: String, language: String): String =
+        "$modelDir|$language"
 }
