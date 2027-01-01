@@ -1,6 +1,8 @@
 # Where help matters
 
-## Now · A repeatable Android setup
+## Now · Android developer preview
+
+The signed Beta 3 APK is available for testing on Android 9+ ARM64 phones. The [USB setup guide](README.md#install-over-usb-with-adb) describes the tested route. Our next goal is a consumer Android release with a verified installation and update flow that works directly on the phone.
 
 - Exercise first launch, refusal of optional permissions, interruptions during model download and recovery from low storage. Record the exact build and Android version.
 - Verify each signed candidate on clean hardware, including an upgrade. Publish a release only after device qualification and a distribution review.

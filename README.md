@@ -7,7 +7,7 @@
 
 [![Download the signed UnoOne Mobile Beta 3 APK for Android](brand/download-android.svg)](https://github.com/inbharatai/UnoOne-Mobile/releases/download/v0.13.0-beta.3/UnoOne-Mobile-0.13.0-beta.3-arm64.apk)
 
-**Beta 3 · Build 23 · 166.58 MB** &nbsp; · &nbsp; [Release notes](https://github.com/inbharatai/UnoOne-Mobile/releases/tag/v0.13.0-beta.3) &nbsp; · &nbsp; [SHA-256](https://github.com/inbharatai/UnoOne-Mobile/releases/download/v0.13.0-beta.3/SHA256SUMS.txt) &nbsp; · &nbsp; [Test results](TESTING.md)
+**Developer preview · Beta 3 · Build 23 · 166.58 MB** &nbsp; · &nbsp; [Release notes](https://github.com/inbharatai/UnoOne-Mobile/releases/tag/v0.13.0-beta.3) &nbsp; · &nbsp; [SHA-256](https://github.com/inbharatai/UnoOne-Mobile/releases/download/v0.13.0-beta.3/SHA256SUMS.txt) &nbsp; · &nbsp; [Test results](TESTING.md)
 
 [![UnoOne Mobile Community License 1.0](brand/license.svg)](LICENSE)
 
@@ -15,9 +15,13 @@
 
 </div>
 
+> **Developer preview for Android.** Beta 3 is the full UnoOne Mobile app for testing on compatible phones across brands. We tested [Android Debug Bridge (ADB) over USB](#install-over-usb-with-adb) for installation. Android can block an APK downloaded outside Google Play until you approve its source. Installation prompts and restrictions vary by phone.
+>
+> **Our next goal** is a consumer Android release with a tested installation flow that works directly on the phone.
+
 UnoOne runs chat on your Android phone without an UnoOne account. Begin with a local model and reminders. Add offline voice, Gmail, Calendar or WhatsApp when you need them. Model downloads and online lookups use the network. With the reader on, “Who is …?” can send a name to Wikipedia. Choose **Offline only** before asking about private matters.
 
-> **Already using the signed beta?** [Download Build 23](https://github.com/inbharatai/UnoOne-Mobile/releases/download/v0.13.0-beta.3/UnoOne-Mobile-0.13.0-beta.3-arm64.apk) and tap **Update**. Keep the existing installation. After updating, tap **Set up offline voice** and review the English pack. The app uses TinyASR for offline recognition and keeps the previous files. If Android reports a conflict, stop and check the package and signer before going further.
+> **Already using the signed beta?** [Download Build 23](https://github.com/inbharatai/UnoOne-Mobile/releases/download/v0.13.0-beta.3/UnoOne-Mobile-0.13.0-beta.3-arm64.apk) and use the [ADB update command](#install-over-usb-with-adb). Keep the existing installation. After updating, tap **Set up offline voice** and review the English pack. The app uses TinyASR for offline recognition and keeps the previous files. If Android reports a conflict, stop and check the package and signer before going further.
 >
 > After an update or a force stop, check **Android Settings → Accessibility → Downloaded apps → UnoOne Mobile** if you use WhatsApp automation. Android can turn the service off. Review screen access before reconnecting.
 
@@ -30,7 +34,7 @@ UnoOne runs chat on your Android phone without an UnoOne account. Begin with a l
 | Wake word | The English pack adds **Hey Uno** detection and the pronunciation dictionary. |
 | Languages | English is ready for offline conversations. Hindi recognition is bundled for testing. Hindi speech output and other voice packs are still in testing. |
 
-**New here?** Start on a 64-bit ARM phone running Android 9 or later. Gemma 4 E2B needs at least 8 GB of RAM and a separate 2.59 GB download. Use unmetered Wi-Fi.
+**New here?** Start on a phone running Android 9 or later with a 64-bit ARM operating system. Gemma 4 E2B needs at least 8 GB of RAM and a separate 2.59 GB download. Use unmetered Wi-Fi.
 
 | [![Auto-speak and the SmartDeploy button on Home](brand/beta-home.png)](brand/beta-home.png) | [![India English and review before sending in Settings](brand/beta-voice.png)](brand/beta-voice.png) | [![Water basil reminder with Android delivery time](brand/beta-reminders.png)](brand/beta-reminders.png) |
 | :---: | :---: | :---: |
@@ -46,7 +50,23 @@ These are build 19 screens from a clean Android emulator. The voice example show
 | RAM for Gemma 4 E2B | 8 GB minimum, 12 GB recommended. Available memory also matters. |
 | First download | Unmetered Wi-Fi and space for a 2.59 GB model, temporary files and optional voice packs |
 
-Use the official release APK and compare its SHA-256 with the published checksum. Open it in **Files**, review Android’s installation prompt and look for **UnoOne Mobile** with the purple eye O. At a signing conflict, stop and keep the existing app and data. The beta uses its own storage.
+Download the [signed Beta 3 APK](https://github.com/inbharatai/UnoOne-Mobile/releases/download/v0.13.0-beta.3/UnoOne-Mobile-0.13.0-beta.3-arm64.apk) and compare its SHA-256 with the [published checksum](https://github.com/inbharatai/UnoOne-Mobile/releases/download/v0.13.0-beta.3/SHA256SUMS.txt). The package is `com.unoone.agent.beta`.
+
+### Install over USB with ADB
+
+1. Install [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools) on a trusted computer. Keep the APK in the folder where you run these commands.
+2. Enable **USB debugging** in **Developer options** on your test phone. Connect it with a USB data cable, unlock it and approve the computer’s debugging request.
+3. Run `adb devices` and check that your phone appears with status `device`. If it says `unauthorized`, check the phone for a confirmation prompt.
+4. Install the signed APK. The `-r` option updates an existing installation with the same signer and preserves app data.
+
+```bash
+adb install -r UnoOne-Mobile-0.13.0-beta.3-arm64.apk
+```
+
+5. Approve the installation on the phone if prompted. Some devices ask for separate USB installation approval. After ADB reports `Success`, open **UnoOne Mobile**. You can disconnect USB and turn off debugging after installation.
+6. If Android reports a signing conflict, stop and keep the existing installation and data.
+
+**Installing directly on the phone?** Android may ask you to allow [installation from that source](https://developer.android.com/distribute/marketing-tools/alternative-distribution) when you open the APK in Files. Device policies can restrict installation. We tested the USB route for this build.
 
 ## 2. Start your local model
 
